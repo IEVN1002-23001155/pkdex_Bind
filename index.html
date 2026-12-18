@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PokéBinder DEX</title>
+<meta name="description" content="Control de colección Pokémon TCG: Pokédex Nacional #001–#1025 con formas, variantes por rareza, ubicación en binder y escáner de cartas.">
+<meta name="theme-color" content="#0B0F19">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PokéBinder">
+<meta name="application-name" content="PokéBinder">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0B0F19" media="(prefers-color-scheme: dark)">
+<script>
+/* PWA en un solo archivo: manifest embebido como Data URL + íconos de Pokéball generados aquí mismo.
+   Se arma con URLs absolutas (start_url/scope) para que Chrome y Safari la acepten aunque el manifest no sea un archivo. */
+(function () {
+  function ball(S) {
+    var c = document.createElement('canvas'); c.width = c.height = S;
+    var x = c.getContext('2d'), m = S / 2, r = S * 0.31, lw = S * 0.036;
+    x.fillStyle = '#0B0F19'; x.fillRect(0, 0, S, S);
+    var g = x.createRadialGradient(m, S * 0.46, 0, m, S * 0.46, S * 0.55);
+    g.addColorStop(0, 'rgba(239,68,68,.30)'); g.addColorStop(1, 'rgba(239,68,68,0)');
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    x.fillStyle = '#EF4444'; x.beginPath(); x.arc(m, m, r, Math.PI, 0); x.fill();
+    x.fillStyle = '#F4F4F5'; x.beginPath(); x.arc(m, m, r, 0, Math.PI); x.fill();
+    x.fillStyle = '#0B0F19'; x.fillRect(m - r, m - lw / 2, 2 * r, lw);
+    x.lineWidth = lw; x.strokeStyle = '#0B0F19'; x.beginPath(); x.arc(m, m, r, 0, 2 * Math.PI); x.stroke();
+    x.beginPath(); x.arc(m, m, r * 0.34, 0, 2 * Math.PI); x.fill();
+    x.fillStyle = '#F4F4F5'; x.beginPath(); x.arc(m, m, r * 0.19, 0, 2 * Math.PI); x.fill();
+    return c.toDataURL('image/png');
+  }
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='#0B0F19'/><path d='M97 256a159 159 0 0 1 318 0z' fill='#EF4444'/><path d='M97 256a159 159 0 0 0 318 0z' fill='#F4F4F5'/><rect x='97' y='247' width='318' height='18' fill='#0B0F19'/><circle cx='256' cy='256' r='159' fill='none' stroke='#0B0F19' stroke-width='18'/><circle cx='256' cy='256' r='54' fill='#0B0F19'/><circle cx='256' cy='256' r='30' fill='#F4F4F5'/></svg>";
+  var svgURL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  var p180 = ball(180), p192 = ball(192), p512 = ball(512);
+  var start = location.href.replace(/[#?].*$/, ''), scope = start.replace(/[^\/]*$/, '');
+  var manifest = {
+    id: scope, name: 'PokéBinder DEX', short_name: 'PokéBinder', lang: 'es-MX',
+    description: 'Control de tu colección Pokémon TCG: Pokédex, variantes, binder y escáner de cartas.',
+    start_url: start, scope: scope, display: 'standalone', display_override: ['standalone', 'fullscreen'],
+    orientation: 'portrait', background_color: '#0B0F19', theme_color: '#0B0F19',
+    icons: [
+      {src: p192, sizes: '192x192', type: 'image/png', purpose: 'any'},
+      {src: p512, sizes: '512x512', type: 'image/png', purpose: 'any'},
+      {src: p512, sizes: '512x512', type: 'image/png', purpose: 'maskable'},
+      {src: svgURL, sizes: 'any', type: 'image/svg+xml', purpose: 'any'}
+    ]
+  };
+  function link(rel, href, extra) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (extra) for (var k in extra) l.setAttribute(k, extra[k]); document.head.appendChild(l); return l; }
+  link('manifest', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest)), {id: 'pwa-manifest'});
+  link('apple-touch-icon', p180, {sizes: '180x180'});
+  link('icon', p192, {type: 'image/png', sizes: '192x192'});
+})();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23F4F4F5'/%3E%3Cpath d='M2 32a30 30 0 0 1 60 0z' fill='%23EF4444'/%3E%3Crect x='2' y='29' width='60' height='6' fill='%230B0F19'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%230B0F19'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23F4F4F5'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<style>
+:root{
+  --bg:#0B0F19;--card:#131B2E;--card2:#18223A;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+  --tx:#E8ECF4;--mut:#8A94A8;--dim:#5B6478;--red:#EF4444;--blue:#60A5FA;--gold:#F5C451;--green:#34D399;--amber:#FBBF24;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--nav:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--tx)}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;padding-bottom:calc(var(--nav) + var(--safe-b) + 12px)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--tx)}
+.num{font-variant-numeric:tabular-nums}
+.view{display:none}
+body[data-tab="dex"] #v-dex,body[data-tab="scan"] #v-scan,body[data-tab="stats"] #v-stats,body[data-tab="set"] #v-set{display:block}
+body[data-tab="dex"] #dexhead{display:block}
+#dexhead{display:none}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(11,15,25,.86);backdrop-filter:saturate(1.4) blur(16px);-webkit-backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line);padding-top:var(--safe-t)}
+.logo{width:28px;height:28px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--mut);white-space:nowrap}
+.pill b{color:var(--tx);font-weight:650}
+.search{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;font-size:16px}
+.search input::placeholder{color:var(--dim)}
+.search svg{color:var(--mut);flex:none}
+.iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--mut);flex:none}
+.iconbtn.on{color:var(--tx);border-color:var(--line2);background:var(--card2)}
+.chipwrap{position:relative}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 44px 12px 16px;scroll-padding:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.chips>*{scroll-snap-align:start}
+.chipwrap::before,.chipwrap::after{content:"";position:absolute;top:0;bottom:10px;width:34px;pointer-events:none;transition:opacity .2s;z-index:1}
+.chipwrap::before{left:0;background:linear-gradient(90deg,rgba(11,15,25,.95),transparent);opacity:0}
+.chipwrap::after{right:0;width:56px;background:linear-gradient(270deg,rgba(11,15,25,.98) 30%,transparent)}
+.chipwrap.scrolled::before{opacity:1}
+.chipwrap.end::after{opacity:0}
+.chipmore{position:absolute;right:6px;top:2px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);color:var(--tx);transition:opacity .2s,transform .2s;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.chipwrap.end .chipmore{opacity:0;pointer-events:none;transform:scale(.8)}
+.chiptrack{position:relative;height:3px;margin:-5px 16px 9px;border-radius:2px;background:rgba(255,255,255,.07)}
+.chiptrack i{position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:2px;background:rgba(255,255,255,.4);transition:left .08s linear}
+.tb:not(.lg){font-size:10px;padding:2px 6px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:13.5px;font-weight:550;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--tx);color:#0B0F19;border-color:var(--tx)}
+.chip.gen.on{background:var(--red);border-color:var(--red);color:#fff}
+.chip .ct{font-size:11.5px;opacity:.7}
+.sep{flex:none;width:1px;background:var(--line2);margin:6px 2px}
+/* grid */
+.dexgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 12px 8px}
+@media (min-width:520px){.dexgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:760px){.dexgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+.cell{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:6px 6px 8px;border-radius:18px;background:var(--card);border:1px solid var(--line);text-align:center;min-width:0;transition:transform .12s,border-color .25s,box-shadow .25s}
+.cell:active{transform:scale(.96)}
+.c-top{display:flex;justify-content:space-between;align-items:center;height:16px;padding:0 3px}
+.c-num{font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.02em}
+.c-wish{color:var(--amber);font-size:13px;line-height:1}
+/* área de imagen: cuadrada y a todo lo ancho de la tarjeta */
+.c-art{position:relative;width:100%;aspect-ratio:1/1;margin:2px 0 4px;border-radius:14px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--tc,#64748B) 26%,transparent),transparent 68%);overflow:hidden}
+.c-art img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;transition:filter .3s,opacity .3s}
+.c-ph{position:absolute;inset:10%;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--tc,#64748B) 18%,#0E1526);border:1.5px solid color-mix(in srgb,var(--tc,#64748B) 45%,transparent);color:#fff}
+.c-ph b{font-size:clamp(16px,6.2vw,26px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.c-ph small{font-size:10px;font-weight:700;color:rgba(255,255,255,.6);margin-top:3px}
+.c-art.loaded .c-ph{opacity:0}
+.c-nm{font-size:13px;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.c-fm{font-size:10.5px;line-height:1.2;font-weight:600;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;margin-top:1px}
+.c-ty{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px;min-width:0}
+.c-loc{font-size:10px;color:var(--dim);margin-top:5px;letter-spacing:.02em}
+.c-pips{display:flex;gap:3px;justify-content:center;margin-top:5px;height:4px}
+.c-pips i{width:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.07)}
+.tb{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;font-weight:700;color:#fff;line-height:1.3;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.tb.lg{font-size:12px;padding:3px 10px}
+/* no la tengo: atenuada pero reconocible */
+.st-empty .c-art img,.st-empty .c-ph{filter:grayscale(1);opacity:.65}
+.st-empty .c-nm{color:#A3ACBF}
+.st-empty .c-ty{opacity:.7}
+/* Normal / Reverse / Holo / EX: borde blanco-azul */
+.st-own{border-color:rgba(191,219,254,.85);box-shadow:inset 0 0 0 1px rgba(147,197,253,.22),0 0 18px -6px rgba(96,165,250,.75)}
+/* IR / SIR / Full Art: borde dorado iridiscente */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.st-art{border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),#F5C451,#FFF1B8,#F0ABFC,#A5B4FC,#7DD3FC,#F5C451) border-box;box-shadow:0 0 22px -6px rgba(245,196,81,.75);animation:spin 7s linear infinite}
+.st-art .c-num{color:var(--gold)}
+@keyframes spin{to{--a:360deg}}
+.empty{padding:56px 24px;text-align:center;color:var(--mut)}
+.sentinel{height:1px}
+.imgwarn{margin:12px 12px 0;padding:12px 14px;border-radius:16px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#FDE68A;font-size:13px;line-height:1.4}
+.imgwarn b{color:#fff}
+.imgwarn button{margin-top:8px;height:32px;padding:0 12px;border-radius:10px;background:rgba(251,191,36,.2);font-weight:700;color:#fff}
+/* placeholder suelto (ficha, escáner, búsqueda) */
+.ph-inline{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;flex:none;border-radius:50%;background:color-mix(in srgb,var(--tc,#64748B) 22%,#0E1526);border:1.5px solid color-mix(in srgb,var(--tc,#64748B) 45%,transparent);color:#fff;font-weight:800;line-height:1}
+.ph-inline small{font-size:9px;color:rgba(255,255,255,.6);margin-top:2px}
+/* binder view */
+.page{margin:14px 12px 4px;padding:10px;border-radius:20px;background:rgba(19,27,46,.55);border:1px solid var(--line)}
+.page h3{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font-size:13px;font-weight:650;color:var(--mut)}
+.page h3 b{color:var(--tx)}
+.pgrid{display:grid;gap:7px}
+.pgrid .cell{padding:5px 4px 6px}
+.pgrid .c-loc{display:none}
+.slot-empty{border-radius:16px;border:1.5px dashed rgba(255,255,255,.08);min-height:120px}
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);height:calc(var(--nav) + var(--safe-b));padding-bottom:var(--safe-b);background:rgba(11,15,25,.92);backdrop-filter:saturate(1.4) blur(18px);-webkit-backdrop-filter:saturate(1.4) blur(18px);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--dim);font-size:11px;font-weight:600;position:relative}
+.nav button .ic{width:52px;height:30px;display:grid;place-items:center;border-radius:999px;transition:background .2s}
+.nav button.on{color:var(--tx)}
+.nav button.on .ic{background:rgba(239,68,68,.16);color:#FCA5A5}
+/* sheet */
+.backdrop{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;background:#111A2C;border-top-left-radius:26px;border-top-right-radius:26px;border:1px solid var(--line2);border-bottom:0;transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.85,.25,1);box-shadow:0 -20px 60px rgba(0,0,0,.5);max-width:640px;margin:0 auto}
+.sheet.on{transform:translateY(0)}
+.sheet .grab{padding:10px 0 4px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.sheet .grab i{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22)}
+.sheet .body{overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(18px + var(--safe-b))}
+.sh-head{display:flex;gap:14px;align-items:center;padding:4px 0 14px;touch-action:none}
+.sh-img{width:120px;height:120px;flex:none;border-radius:22px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.sh-img img{object-fit:contain}
+.sh-img .shiny{position:absolute;bottom:4px;right:6px;font-size:10px;color:var(--gold)}
+.loc{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.25);color:#BFDBFE;font-size:12.5px;font-weight:600}
+.sec{margin:16px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.vrow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:6px 6px 6px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;position:relative;overflow:hidden}
+.vrow::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--vc);opacity:.35}
+.vrow.on{border-color:color-mix(in srgb,var(--vc) 55%,transparent);background:color-mix(in srgb,var(--vc) 9%,var(--card))}
+.vrow.on::before{opacity:1}
+.vtap{display:flex;align-items:center;gap:12px;padding:8px 0 8px 14px;text-align:left;min-height:48px}
+.vchk{width:26px;height:26px;flex:none;border-radius:9px;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;color:transparent;transition:all .15s}
+.vrow.on .vchk{background:var(--vc);border-color:var(--vc);color:#0B0F19}
+.vtxt b{display:block;font-size:14.5px;font-weight:650}
+.vtxt small{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.vqty{display:flex;align-items:center;gap:2px;opacity:.25;pointer-events:none}
+.vrow.on .vqty{opacity:1;pointer-events:auto}
+.vqty button{width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:18px;font-weight:600}
+.vqty span{min-width:24px;text-align:center;font-weight:700}
+.vset{grid-column:1/-1;display:none;margin:0 0 4px 14px;height:36px;padding:0 10px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid var(--line);outline:0;font-size:14px}
+.vrow.on .vset{display:block}
+.vset:focus,.note:focus,.field:focus{border-color:rgba(96,165,250,.6)}
+.note{width:100%;min-height:74px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);outline:0;resize:vertical;font-size:15px}
+.qchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.qchips button{height:30px;padding:0 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.switch{width:50px;height:30px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.switch.on{background:var(--amber)}
+.switch.on.blue{background:#3B82F6}
+.switch.on::after{transform:translateX(20px)}
+.field{height:42px;padding:0 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);outline:0;width:100%;font-size:16px}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line2);font-weight:650;font-size:14.5px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{background:var(--green);border-color:var(--green);color:#052E1C}
+.btn.sm{height:36px;padding:0 12px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.5}
+/* scanner */
+.stage{position:relative;width:100%;aspect-ratio:3/4;max-height:58vh;max-height:58dvh;margin:0 auto;border-radius:24px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.stage video,.stage .freeze{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .freeze{display:none}
+.stage.frozen .freeze{display:block}
+.frame{position:absolute;left:50%;top:50%;height:86%;aspect-ratio:63/88;transform:translate(-50%,-50%);border-radius:4.2%/3%;box-shadow:0 0 0 2000px rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.85);pointer-events:none}
+.frame .namezone{position:absolute;left:3%;right:3%;top:3%;height:17%;border:1.5px dashed rgba(245,196,81,.9);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.frame .namezone span{position:absolute;top:calc(100% + 5px);font-size:10px;opacity:.9;font-weight:700;color:var(--gold);background:rgba(0,0,0,.45);padding:2px 7px;border-radius:6px;letter-spacing:.04em}
+.frame .crn{position:absolute;width:22px;height:22px;border:3.5px solid var(--red)}
+.frame .c1{left:-3px;top:-3px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+.frame .c2{right:-3px;top:-3px;border-left:0;border-bottom:0;border-top-right-radius:12px}
+.frame .c3{left:-3px;bottom:-3px;border-right:0;border-top:0;border-bottom-left-radius:12px}
+.frame .c4{right:-3px;bottom:-3px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+.stage.busy .frame{border-color:var(--gold)}
+.scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);top:0;display:none}
+.stage.busy .scanline{display:block;animation:scan 1.4s ease-in-out infinite alternate}
+@keyframes scan{to{top:100%}}
+.camoff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:var(--mut);background:radial-gradient(circle at 50% 35%,#18223A,#05070D)}
+.stage.live .camoff{display:none}
+.ctrls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 6px 4px}
+.shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.25);background-clip:padding-box;box-shadow:0 0 0 2px #fff,0 10px 30px rgba(239,68,68,.35);display:grid;place-items:center;color:#0B0F19;transition:transform .1s}
+.shutter:active{transform:scale(.92)}
+.shutter .dot{width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,var(--red) 0 46%,#0B0F19 46% 54%,#F4F4F5 54%);display:grid;place-items:center}
+.shutter .dot i{width:18px;height:18px;border-radius:50%;background:#F4F4F5;border:4px solid #0B0F19}
+.side{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut);font-weight:600}
+.side .iconbtn{width:48px;height:48px;border-radius:50%}
+.bandwrap{margin:6px auto 0;max-width:360px;text-align:center}
+.bandwrap span{display:block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.bandwrap canvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--line2);background:#fff}
+#torchbtn.off{opacity:.4}
+#torchbtn.on{background:var(--gold);border-color:var(--gold);color:#0B0F19;box-shadow:0 0 22px rgba(245,196,81,.6)}
+.status{min-height:20px;text-align:center;font-size:13px;color:var(--mut);padding:2px 12px}
+.result{position:fixed;left:10px;right:10px;bottom:calc(var(--nav) + var(--safe-b) + 10px);z-index:45;max-width:620px;margin:0 auto;padding:14px;border-radius:22px;background:#121B2F;border:1px solid var(--line2);box-shadow:0 24px 60px rgba(0,0,0,.6);transform:translateY(130%);opacity:0;transition:transform .32s cubic-bezier(.2,.85,.25,1),opacity .2s;max-height:70vh;max-height:70dvh;overflow-y:auto}
+.result.on{transform:none;opacity:1}
+.result.have{border-color:rgba(52,211,153,.55)}
+.result.miss{border-color:rgba(251,191,36,.55)}
+.verdict{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.03em}
+.verdict.have{background:rgba(52,211,153,.16);color:#6EE7B7}
+.verdict.miss{background:rgba(251,191,36,.16);color:#FCD34D}
+.verdict.wish{background:rgba(239,68,68,.16);color:#FCA5A5}
+.vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.vbtn{min-height:44px;padding:4px 2px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:11.5px;font-weight:650;line-height:1.15;position:relative}
+.vbtn.on{background:color-mix(in srgb,var(--vc) 18%,var(--card));border-color:color-mix(in srgb,var(--vc) 70%,transparent);color:#fff}
+.vbtn.hint{box-shadow:0 0 0 2px var(--gold)}
+.vbtn em{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--vc);color:#0B0F19;font-style:normal;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.alts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.alts::-webkit-scrollbar{display:none}
+.alts button{flex:none;height:32px;padding:0 10px 0 4px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12.5px;display:inline-flex;align-items:center;gap:4px;color:var(--mut)}
+.alts img{width:28px;height:28px}
+.list{display:flex;flex-direction:column;gap:8px;padding:10px 0}
+.lrow{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.lrow img{width:52px;height:52px;flex:none}
+.lrow .mid{flex:1;min-width:0}
+.lrow .mid b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .mid small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.tag.have{background:rgba(52,211,153,.15);color:#6EE7B7}
+.tag.miss{background:rgba(251,191,36,.14);color:#FCD34D}
+.lrow.st-empty img{filter:grayscale(1);opacity:.4}
+/* stats + settings */
+.card{padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line)}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--red),#F97316);transition:width .6s cubic-bezier(.2,.85,.25,1)}
+.bar.blue i{background:linear-gradient(90deg,#3B82F6,#22D3EE)}
+.kpi{padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.kpi b{display:block;font-size:26px;font-weight:750;letter-spacing:-.02em}
+.kpi small{color:var(--mut);font-size:12px}
+.setbtn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.setbtn:last-child{border-bottom:0}
+.setbtn .si{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.06)}
+.setbtn b{display:block;font-size:14.5px;font-weight:600}
+.setbtn small{display:block;font-size:12px;color:var(--mut);margin-top:1px}
+.lastbk{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.lastbk.ok{background:rgba(52,211,153,.13);color:#6EE7B7}
+.lastbk.old{background:rgba(251,191,36,.14);color:#FCD34D}
+.lastbk.never{background:rgba(239,68,68,.14);color:#FCA5A5}
+.group{border-radius:20px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--safe-b) + 16px);z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:11px 14px;border-radius:14px;background:#F4F4F5;color:#0B0F19;font-size:14px;font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.45);transition:all .25s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#DC2626;font-weight:800}
+body.res-on .toast{bottom:auto;top:calc(var(--safe-t) + 12px)}
+.prog{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.2);border-top-color:var(--gold);animation:rot .8s linear infinite;display:inline-block;vertical-align:-4px}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:700px){.dexgrid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}}
+</style>
+</head>
+<body data-tab="dex">
+
+<!-- ======================= HEADER DEX ======================= -->
+<header class="topbar">
+  <div class="flex items-center gap-3 px-4 pt-3 pb-2">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#F4F4F5"/><path d="M3 32a29 29 0 0 1 58 0z" fill="#EF4444"/><rect x="3" y="29" width="58" height="6" fill="#0B0F19"/><circle cx="32" cy="32" r="10" fill="#0B0F19"/><circle cx="32" cy="32" r="5.5" fill="#F4F4F5"/></svg>
+    <div class="min-w-0 flex-1">
+      <h1 class="text-[19px] font-extrabold tracking-tight leading-none">PokéBinder <span class="text-red-400">DEX</span></h1>
+      <p id="hdrsub" class="text-[12px] text-slate-400 mt-1 truncate">Colección Pokémon TCG</p>
+    </div>
+    <span class="pill num" id="hdrcount"><b>0</b>/0</span>
+  </div>
+  <div id="dexhead">
+    <div class="flex gap-2 px-4 pb-3">
+      <label class="search flex-1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Buscar nombre o número…" aria-label="Buscar"></label>
+      <button class="iconbtn" id="viewbtn" aria-label="Cambiar vista" title="Vista binder"></button>
+    </div>
+    <div class="chipwrap" id="chipwrap"><div class="chips" id="chips"></div><button class="chipmore" id="chipmore" aria-label="Ver más filtros"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="chiptrack" aria-hidden="true"><i id="chipthumb"></i></div>
+  </div>
+</header>
+
+<!-- ======================= DEX ======================= -->
+<main id="v-dex" class="view">
+  <div id="grid"></div>
+</main>
+
+<!-- ======================= ESCÁNER ======================= -->
+<main id="v-scan" class="view px-4 pt-4">
+  <div class="stage" id="stage">
+    <video id="video" playsinline muted autoplay></video>
+    <canvas class="freeze" id="freeze"></canvas>
+    <div class="frame"><i class="crn c1"></i><i class="crn c2"></i><i class="crn c3"></i><i class="crn c4"></i><div class="namezone"><span>NOMBRE AQUÍ</span></div></div>
+    <div class="scanline"></div>
+    <div class="camoff" id="camoff">
+      <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#F4F4F5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      <div><b class="text-white text-[16px]">Escanea una carta</b><p class="text-[13px] mt-1" id="camtxt">Alinea la carta dentro del marco con el nombre en la franja dorada.</p></div>
+      <button class="btn pri" id="camstart">Activar cámara</button>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="side"><button class="iconbtn" id="photobtn" aria-label="Subir foto"></button><span>Foto</span></div>
+    <button class="shutter" id="shutter" aria-label="Capturar y escanear"><span class="dot"><i></i></span></button>
+    <div class="side"><button class="iconbtn off" id="torchbtn" aria-label="Linterna" aria-pressed="false"></button><span id="torchlbl">Linterna</span></div>
+  </div>
+  <p class="status" id="scanstatus">Funciona con cartas en inglés y español.</p>
+  <div class="bandwrap" id="bandwrap" hidden><span>Lo que lee el escáner</span><canvas id="bandprev"></canvas></div>
+  <input type="file" id="photoin" accept="image/*" capture="environment" hidden>
+  <div class="mt-3">
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg><input id="sq" type="search" inputmode="search" autocomplete="off" placeholder="¿Mala luz? Busca por nombre o #…" aria-label="Búsqueda rápida"></label>
+    <div class="list" id="slist"></div>
+  </div>
+</main>
+
+<!-- ======================= STATS ======================= -->
+<main id="v-stats" class="view px-4 pt-4 pb-4"></main>
+
+<!-- ======================= AJUSTES ======================= -->
+<main id="v-set" class="view px-4 pt-4 pb-6">
+  <p class="sec" style="margin-top:4px">Respaldo</p>
+  <div class="group">
+    <button class="setbtn" data-act="exp-json"><span class="si" data-ic="download"></span><span class="flex-1"><b>Exportar respaldo .JSON</b><small>Todo: progreso, notas, lista y ajustes</small><span class="lastbk" id="lastbk"></span></span></button>
+    <button class="setbtn" data-act="exp-csv"><span class="si" data-ic="sheet"></span><span><b>Exportar .CSV para Excel</b><small>Una fila por Pokémon con cantidades por variante</small></span></button>
+    <button class="setbtn" data-act="imp"><span class="si" data-ic="upload"></span><span><b>Importar respaldo</b><small>.JSON de esta app o .CSV exportado</small></span></button>
+  </div>
+  <p class="sec">Mi Pokédex</p>
+  <div class="group">
+    <button class="setbtn" data-act="imp-list"><span class="si" data-ic="list"></span><span><b>Sincronizar mi lista (CSV/JSON)</b><small id="listinfo">Usando la lista base</small></span></button>
+    <button class="setbtn" data-act="tpl"><span class="si" data-ic="sheet"></span><span><b>Descargar plantilla CSV</b><small>numero, nombre, forma, binder, pagina, slot</small></span></button>
+    <button class="setbtn" data-act="api"><span class="si" data-ic="refresh"></span><span><b>Actualizar desde PokéAPI</b><small id="apiinfo">Busca Pokémon y formas nuevas</small></span></button>
+    <button class="setbtn" data-act="base" id="basebtn"><span class="si" data-ic="undo"></span><span><b>Volver a la lista base</b><small>Tu progreso se conserva</small></span></button>
+    <div class="setbtn" style="cursor:default"><span class="si" data-ic="layers"></span><span class="flex-1"><b>Incluir formas</b><small>Mega, Gigamax, Alola, Galar, Hisui, Paldea y alternas</small></span><button class="switch blue" id="formsw" aria-label="Incluir formas"></button></div>
+  </div>
+  <p class="sec">Mi binder</p>
+  <div class="card">
+    <p class="text-[13px] text-slate-400 mb-3">Se usa para calcular Binder · Pág · Slot cuando tu lista no trae la ubicación.</p>
+    <div class="grid grid-cols-2 gap-3">
+      <label class="block"><span class="text-[12px] text-slate-400">Bolsillos por página</span>
+        <select class="field mt-1" id="pocket"><option value="4">4 (2×2)</option><option value="9">9 (3×3)</option><option value="12">12 (4×3)</option><option value="16">16 (4×4)</option></select></label>
+      <label class="block"><span class="text-[12px] text-slate-400">Páginas por binder (caras)</span>
+        <input class="field mt-1 num" id="pages" type="number" min="1" max="500" inputmode="numeric"></label>
+    </div>
+  </div>
+  <p class="sec">Imágenes</p>
+  <div class="group">
+    <div class="setbtn" style="cursor:default"><span class="si" data-ic="image"></span><span class="flex-1"><b>Artwork oficial en HD</b><small>Apágalo en el card show para gastar menos datos (usa sprites ligeros)</small></span><button class="switch blue" id="imgsw" aria-label="Artwork oficial en HD"></button></div>
+  </div>
+  <p class="sec">Modo card show (sin internet)</p>
+  <div class="group">
+    <button class="setbtn" data-act="sprites"><span class="si" data-ic="cloud"></span><span class="flex-1"><b>Guardar imágenes en el teléfono</b><small id="spinfo">Las que ves se guardan solas; esto descarga todas</small><span class="prog" id="spprog"><i></i></span></span></button>
+    <button class="setbtn" data-act="ocr"><span class="si" data-ic="scan"></span><span class="flex-1"><b>Preparar escáner sin internet</b><small id="ocrinfo">Descarga el lector OCR (~5 MB)</small><span class="prog" id="ocrprog"><i></i></span></span></button>
+    <button class="setbtn" data-act="install" id="installbtn"><span class="si" data-ic="phone"></span><span><b>Agregar a pantalla de inicio</b><small id="installinfo">iPhone: Compartir → Agregar a inicio · Android: menú ⋮ → Instalar app</small></span></button>
+  </div>
+  <p class="text-[12px] text-slate-500 mt-3 px-1" id="storinfo"></p>
+  <p class="sec">Zona de peligro</p>
+  <div class="group">
+    <button class="setbtn" data-act="wipe"><span class="si" data-ic="trash" style="color:#F87171"></span><span><b class="text-red-400">Borrar todo mi progreso</b><small>Exporta un respaldo antes</small></span></button>
+  </div>
+  <p class="text-center text-[11.5px] text-slate-500 mt-6">PokéBinder DEX · Datos de PokéAPI · Pokémon es marca de Nintendo, Creatures y GAME FREAK.</p>
+  <input type="file" id="filein" accept=".json,.csv,.tsv,.txt,application/json,text/csv" hidden>
+</main>
+
+<!-- ======================= OVERLAYS ======================= -->
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Detalle"><div class="grab" id="grab"><i></i></div><div class="body" id="sheetbody"></div></section>
+<section class="result" id="result" aria-live="polite"></section>
+<div class="toast" id="toast"><span id="toasttxt"></span><button id="toastbtn" hidden></button></div>
+
+<nav class="nav" id="nav">
+  <button data-tab="dex" class="on"><span class="ic" data-ic="grid"></span>Dex</button>
+  <button data-tab="scan"><span class="ic" data-ic="scan"></span>Escáner</button>
+  <button data-tab="stats"><span class="ic" data-ic="chart"></span>Stats</button>
+  <button data-tab="set"><span class="ic" data-ic="sliders"></span>Ajustes</button>
+</nav>
+
+<script>
+'use strict';
+/* =====================================================================
+   DATOS BASE · [id PokéAPI, nº Pokédex, nombre, forma, tipos, identificador]
+   ===================================================================== */
+const DEX = [[1,1,"Bulbasaur","","dh"],[2,2,"Ivysaur","","dh"],[3,3,"Venusaur","","dh"],[10033,3,"Venusaur","Mega","dh","venusaur-mega"],[10195,3,"Venusaur","Gigamax","dh","venusaur-gmax"],[4,4,"Charmander","","b"],[5,5,"Charmeleon","","b"],[6,6,"Charizard","","bj"],[10034,6,"Charizard","Mega X","bo","charizard-mega-x"],[10035,6,"Charizard","Mega Y","bj","charizard-mega-y"],[10196,6,"Charizard","Gigamax","bj","charizard-gmax"],[7,7,"Squirtle","","c"],[8,8,"Wartortle","","c"],[9,9,"Blastoise","","c"],[10036,9,"Blastoise","Mega","c","blastoise-mega"],[10197,9,"Blastoise","Gigamax","c","blastoise-gmax"],[10,10,"Caterpie","","l"],[11,11,"Metapod","","l"],[12,12,"Butterfree","","lj"],[10198,12,"Butterfree","Gigamax","lj","butterfree-gmax"],[13,13,"Weedle","","lh"],[14,14,"Kakuna","","lh"],[15,15,"Beedrill","","lh"],[10090,15,"Beedrill","Mega","lh","beedrill-mega"],[16,16,"Pidgey","","aj"],[17,17,"Pidgeotto","","aj"],[18,18,"Pidgeot","","aj"],[10073,18,"Pidgeot","Mega","aj","pidgeot-mega"],[19,19,"Rattata","","a"],[10091,19,"Rattata","Forma de Alola","pa","rattata-alola"],[20,20,"Raticate","","a"],[10092,20,"Raticate","Forma de Alola","pa","raticate-alola"],[21,21,"Spearow","","aj"],[22,22,"Fearow","","aj"],[23,23,"Ekans","","h"],[24,24,"Arbok","","h"],[25,25,"Pikachu","","e"],[10199,25,"Pikachu","Gigamax","e","pikachu-gmax"],[26,26,"Raichu","","e"],[10100,26,"Raichu","Forma de Alola","ek","raichu-alola"],[10304,26,"Raichu","Mega X","e","raichu-mega-x"],[10305,26,"Raichu","Mega Y","e","raichu-mega-y"],[27,27,"Sandshrew","","i"],[10101,27,"Sandshrew","Forma de Alola","fq","sandshrew-alola"],[28,28,"Sandslash","","i"],[10102,28,"Sandslash","Forma de Alola","fq","sandslash-alola"],[29,29,"Nidoran♀","","h"],[30,30,"Nidorina","","h"],[31,31,"Nidoqueen","","hi"],[32,32,"Nidoran♂","","h"],[33,33,"Nidorino","","h"],[34,34,"Nidoking","","hi"],[35,35,"Clefairy","","r"],[36,36,"Clefable","","r"],[10278,36,"Clefable","Mega","rj","clefable-mega"],[37,37,"Vulpix","","b"],[10103,37,"Vulpix","Forma de Alola","f","vulpix-alola"],[38,38,"Ninetales","","b"],[10104,38,"Ninetales","Forma de Alola","fr","ninetales-alola"],[39,39,"Jigglypuff","","ar"],[40,40,"Wigglytuff","","ar"],[41,41,"Zubat","","hj"],[42,42,"Golbat","","hj"],[43,43,"Oddish","","dh"],[44,44,"Gloom","","dh"],[45,45,"Vileplume","","dh"],[46,46,"Paras","","ld"],[47,47,"Parasect","","ld"],[48,48,"Venonat","","lh"],[49,49,"Venomoth","","lh"],[50,50,"Diglett","","i"],[10105,50,"Diglett","Forma de Alola","iq","diglett-alola"],[51,51,"Dugtrio","","i"],[10106,51,"Dugtrio","Forma de Alola","iq","dugtrio-alola"],[52,52,"Meowth","","a"],[10107,52,"Meowth","Forma de Alola","p","meowth-alola"],[10161,52,"Meowth","Forma de Galar","q","meowth-galar"],[10200,52,"Meowth","Gigamax","a","meowth-gmax"],[53,53,"Persian","","a"],[10108,53,"Persian","Forma de Alola","p","persian-alola"],[54,54,"Psyduck","","c"],[55,55,"Golduck","","c"],[56,56,"Mankey","","g"],[57,57,"Primeape","","g"],[58,58,"Growlithe","","b"],[10229,58,"Growlithe","Forma de Hisui","bm","growlithe-hisui"],[59,59,"Arcanine","","b"],[10230,59,"Arcanine","Forma de Hisui","bm","arcanine-hisui"],[60,60,"Poliwag","","c"],[61,61,"Poliwhirl","","c"],[62,62,"Poliwrath","","cg"],[63,63,"Abra","","k"],[64,64,"Kadabra","","k"],[65,65,"Alakazam","","k"],[10037,65,"Alakazam","Mega","k","alakazam-mega"],[66,66,"Machop","","g"],[67,67,"Machoke","","g"],[68,68,"Machamp","","g"],[10201,68,"Machamp","Gigamax","g","machamp-gmax"],[69,69,"Bellsprout","","dh"],[70,70,"Weepinbell","","dh"],[71,71,"Victreebel","","dh"],[10279,71,"Victreebel","Mega","dh","victreebel-mega"],[72,72,"Tentacool","","ch"],[73,73,"Tentacruel","","ch"],[74,74,"Geodude","","mi"],[10109,74,"Geodude","Forma de Alola","me","geodude-alola"],[75,75,"Graveler","","mi"],[10110,75,"Graveler","Forma de Alola","me","graveler-alola"],[76,76,"Golem","","mi"],[10111,76,"Golem","Forma de Alola","me","golem-alola"],[77,77,"Ponyta","","b"],[10162,77,"Ponyta","Forma de Galar","k","ponyta-galar"],[78,78,"Rapidash","","b"],[10163,78,"Rapidash","Forma de Galar","kr","rapidash-galar"],[79,79,"Slowpoke","","ck"],[10164,79,"Slowpoke","Forma de Galar","k","slowpoke-galar"],[80,80,"Slowbro","","ck"],[10071,80,"Slowbro","Mega","ck","slowbro-mega"],[10165,80,"Slowbro","Forma de Galar","hk","slowbro-galar"],[81,81,"Magnemite","","eq"],[82,82,"Magneton","","eq"],[83,83,"Farfetch’d","","aj"],[10166,83,"Farfetch’d","Forma de Galar","g","farfetchd-galar"],[84,84,"Doduo","","aj"],[85,85,"Dodrio","","aj"],[86,86,"Seel","","c"],[87,87,"Dewgong","","cf"],[88,88,"Grimer","","h"],[10112,88,"Grimer","Forma de Alola","hp","grimer-alola"],[89,89,"Muk","","h"],[10113,89,"Muk","Forma de Alola","hp","muk-alola"],[90,90,"Shellder","","c"],[91,91,"Cloyster","","cf"],[92,92,"Gastly","","nh"],[93,93,"Haunter","","nh"],[94,94,"Gengar","","nh"],[10038,94,"Gengar","Mega","nh","gengar-mega"],[10202,94,"Gengar","Gigamax","nh","gengar-gmax"],[95,95,"Onix","","mi"],[96,96,"Drowzee","","k"],[97,97,"Hypno","","k"],[98,98,"Krabby","","c"],[99,99,"Kingler","","c"],[10203,99,"Kingler","Gigamax","c","kingler-gmax"],[100,100,"Voltorb","","e"],[10231,100,"Voltorb","Forma de Hisui","ed","voltorb-hisui"],[101,101,"Electrode","","e"],[10232,101,"Electrode","Forma de Hisui","ed","electrode-hisui"],[102,102,"Exeggcute","","dk"],[103,103,"Exeggutor","","dk"],[10114,103,"Exeggutor","Forma de Alola","do","exeggutor-alola"],[104,104,"Cubone","","i"],[105,105,"Marowak","","i"],[10115,105,"Marowak","Forma de Alola","bn","marowak-alola"],[106,106,"Hitmonlee","","g"],[107,107,"Hitmonchan","","g"],[108,108,"Lickitung","","a"],[109,109,"Koffing","","h"],[110,110,"Weezing","","h"],[10167,110,"Weezing","Forma de Galar","hr","weezing-galar"],[111,111,"Rhyhorn","","im"],[112,112,"Rhydon","","im"],[113,113,"Chansey","","a"],[114,114,"Tangela","","d"],[115,115,"Kangaskhan","","a"],[10039,115,"Kangaskhan","Mega","a","kangaskhan-mega"],[116,116,"Horsea","","c"],[117,117,"Seadra","","c"],[118,118,"Goldeen","","c"],[119,119,"Seaking","","c"],[120,120,"Staryu","","c"],[121,121,"Starmie","","ck"],[10280,121,"Starmie","Mega","ck","starmie-mega"],[122,122,"Mr. Mime","","kr"],[10168,122,"Mr. Mime","Forma de Galar","fk","mr-mime-galar"],[123,123,"Scyther","","lj"],[124,124,"Jynx","","fk"],[125,125,"Electabuzz","","e"],[126,126,"Magmar","","b"],[127,127,"Pinsir","","l"],[10040,127,"Pinsir","Mega","lj","pinsir-mega"],[128,128,"Tauros","","a"],[10250,128,"Tauros","Paldea · Raza Combatiente","g","tauros-paldea-combat-breed"],[10251,128,"Tauros","Paldea · Raza Ardiente","gb","tauros-paldea-blaze-breed"],[10252,128,"Tauros","Paldea · Raza Acuática","gc","tauros-paldea-aqua-breed"],[129,129,"Magikarp","","c"],[130,130,"Gyarados","","cj"],[10041,130,"Gyarados","Mega","cp","gyarados-mega"],[131,131,"Lapras","","cf"],[10204,131,"Lapras","Gigamax","cf","lapras-gmax"],[132,132,"Ditto","","a"],[133,133,"Eevee","","a"],[10205,133,"Eevee","Gigamax","a","eevee-gmax"],[134,134,"Vaporeon","","c"],[135,135,"Jolteon","","e"],[136,136,"Flareon","","b"],[137,137,"Porygon","","a"],[138,138,"Omanyte","","mc"],[139,139,"Omastar","","mc"],[140,140,"Kabuto","","mc"],[141,141,"Kabutops","","mc"],[142,142,"Aerodactyl","","mj"],[10042,142,"Aerodactyl","Mega","mj","aerodactyl-mega"],[143,143,"Snorlax","","a"],[10206,143,"Snorlax","Gigamax","a","snorlax-gmax"],[144,144,"Articuno","","fj"],[10169,144,"Articuno","Forma de Galar","kj","articuno-galar"],[145,145,"Zapdos","","ej"],[10170,145,"Zapdos","Forma de Galar","gj","zapdos-galar"],[146,146,"Moltres","","bj"],[10171,146,"Moltres","Forma de Galar","pj","moltres-galar"],[147,147,"Dratini","","o"],[148,148,"Dragonair","","o"],[149,149,"Dragonite","","oj"],[10281,149,"Dragonite","Mega","oj","dragonite-mega"],[150,150,"Mewtwo","","k"],[10043,150,"Mewtwo","Mega X","kg","mewtwo-mega-x"],[10044,150,"Mewtwo","Mega Y","k","mewtwo-mega-y"],[151,151,"Mew","","k"],[152,152,"Chikorita","","d"],[153,153,"Bayleef","","d"],[154,154,"Meganium","","d"],[10282,154,"Meganium","Mega","dr","meganium-mega"],[155,155,"Cyndaquil","","b"],[156,156,"Quilava","","b"],[157,157,"Typhlosion","","b"],[10233,157,"Typhlosion","Forma de Hisui","bn","typhlosion-hisui"],[158,158,"Totodile","","c"],[159,159,"Croconaw","","c"],[160,160,"Feraligatr","","c"],[10283,160,"Feraligatr","Mega","co","feraligatr-mega"],[161,161,"Sentret","","a"],[162,162,"Furret","","a"],[163,163,"Hoothoot","","aj"],[164,164,"Noctowl","","aj"],[165,165,"Ledyba","","lj"],[166,166,"Ledian","","lj"],[167,167,"Spinarak","","lh"],[168,168,"Ariados","","lh"],[169,169,"Crobat","","hj"],[170,170,"Chinchou","","ce"],[171,171,"Lanturn","","ce"],[172,172,"Pichu","","e"],[173,173,"Cleffa","","r"],[174,174,"Igglybuff","","ar"],[175,175,"Togepi","","r"],[176,176,"Togetic","","rj"],[177,177,"Natu","","kj"],[178,178,"Xatu","","kj"],[179,179,"Mareep","","e"],[180,180,"Flaaffy","","e"],[181,181,"Ampharos","","e"],[10045,181,"Ampharos","Mega","eo","ampharos-mega"],[182,182,"Bellossom","","d"],[183,183,"Marill","","cr"],[184,184,"Azumarill","","cr"],[185,185,"Sudowoodo","","m"],[186,186,"Politoed","","c"],[187,187,"Hoppip","","dj"],[188,188,"Skiploom","","dj"],[189,189,"Jumpluff","","dj"],[190,190,"Aipom","","a"],[191,191,"Sunkern","","d"],[192,192,"Sunflora","","d"],[193,193,"Yanma","","lj"],[194,194,"Wooper","","ci"],[10253,194,"Wooper","Forma de Paldea","hi","wooper-paldea"],[195,195,"Quagsire","","ci"],[196,196,"Espeon","","k"],[197,197,"Umbreon","","p"],[198,198,"Murkrow","","pj"],[199,199,"Slowking","","ck"],[10172,199,"Slowking","Forma de Galar","hk","slowking-galar"],[200,200,"Misdreavus","","n"],[201,201,"Unown","","k"],[202,202,"Wobbuffet","","k"],[203,203,"Girafarig","","ak"],[204,204,"Pineco","","l"],[205,205,"Forretress","","lq"],[206,206,"Dunsparce","","a"],[207,207,"Gligar","","ij"],[208,208,"Steelix","","qi"],[10072,208,"Steelix","Mega","qi","steelix-mega"],[209,209,"Snubbull","","r"],[210,210,"Granbull","","r"],[211,211,"Qwilfish","","ch"],[10234,211,"Qwilfish","Forma de Hisui","ph","qwilfish-hisui"],[212,212,"Scizor","","lq"],[10046,212,"Scizor","Mega","lq","scizor-mega"],[213,213,"Shuckle","","lm"],[214,214,"Heracross","","lg"],[10047,214,"Heracross","Mega","lg","heracross-mega"],[215,215,"Sneasel","","pf"],[10235,215,"Sneasel","Forma de Hisui","gh","sneasel-hisui"],[216,216,"Teddiursa","","a"],[217,217,"Ursaring","","a"],[218,218,"Slugma","","b"],[219,219,"Magcargo","","bm"],[220,220,"Swinub","","fi"],[221,221,"Piloswine","","fi"],[222,222,"Corsola","","cm"],[10173,222,"Corsola","Forma de Galar","n","corsola-galar"],[223,223,"Remoraid","","c"],[224,224,"Octillery","","c"],[225,225,"Delibird","","fj"],[226,226,"Mantine","","cj"],[227,227,"Skarmory","","qj"],[10284,227,"Skarmory","Mega","qj","skarmory-mega"],[228,228,"Houndour","","pb"],[229,229,"Houndoom","","pb"],[10048,229,"Houndoom","Mega","pb","houndoom-mega"],[230,230,"Kingdra","","co"],[231,231,"Phanpy","","i"],[232,232,"Donphan","","i"],[233,233,"Porygon2","","a"],[234,234,"Stantler","","a"],[235,235,"Smeargle","","a"],[236,236,"Tyrogue","","g"],[237,237,"Hitmontop","","g"],[238,238,"Smoochum","","fk"],[239,239,"Elekid","","e"],[240,240,"Magby","","b"],[241,241,"Miltank","","a"],[242,242,"Blissey","","a"],[243,243,"Raikou","","e"],[244,244,"Entei","","b"],[245,245,"Suicune","","c"],[246,246,"Larvitar","","mi"],[247,247,"Pupitar","","mi"],[248,248,"Tyranitar","","mp"],[10049,248,"Tyranitar","Mega","mp","tyranitar-mega"],[249,249,"Lugia","","kj"],[250,250,"Ho-Oh","","bj"],[251,251,"Celebi","","kd"],[252,252,"Treecko","","d"],[253,253,"Grovyle","","d"],[254,254,"Sceptile","","d"],[10065,254,"Sceptile","Mega","do","sceptile-mega"],[255,255,"Torchic","","b"],[256,256,"Combusken","","bg"],[257,257,"Blaziken","","bg"],[10050,257,"Blaziken","Mega","bg","blaziken-mega"],[258,258,"Mudkip","","c"],[259,259,"Marshtomp","","ci"],[260,260,"Swampert","","ci"],[10064,260,"Swampert","Mega","ci","swampert-mega"],[261,261,"Poochyena","","p"],[262,262,"Mightyena","","p"],[263,263,"Zigzagoon","","a"],[10174,263,"Zigzagoon","Forma de Galar","pa","zigzagoon-galar"],[264,264,"Linoone","","a"],[10175,264,"Linoone","Forma de Galar","pa","linoone-galar"],[265,265,"Wurmple","","l"],[266,266,"Silcoon","","l"],[267,267,"Beautifly","","lj"],[268,268,"Cascoon","","l"],[269,269,"Dustox","","lh"],[270,270,"Lotad","","cd"],[271,271,"Lombre","","cd"],[272,272,"Ludicolo","","cd"],[273,273,"Seedot","","d"],[274,274,"Nuzleaf","","dp"],[275,275,"Shiftry","","dp"],[276,276,"Taillow","","aj"],[277,277,"Swellow","","aj"],[278,278,"Wingull","","cj"],[279,279,"Pelipper","","cj"],[280,280,"Ralts","","kr"],[281,281,"Kirlia","","kr"],[282,282,"Gardevoir","","kr"],[10051,282,"Gardevoir","Mega","kr","gardevoir-mega"],[283,283,"Surskit","","lc"],[284,284,"Masquerain","","lj"],[285,285,"Shroomish","","d"],[286,286,"Breloom","","dg"],[287,287,"Slakoth","","a"],[288,288,"Vigoroth","","a"],[289,289,"Slaking","","a"],[290,290,"Nincada","","li"],[291,291,"Ninjask","","lj"],[292,292,"Shedinja","","ln"],[293,293,"Whismur","","a"],[294,294,"Loudred","","a"],[295,295,"Exploud","","a"],[296,296,"Makuhita","","g"],[297,297,"Hariyama","","g"],[298,298,"Azurill","","ar"],[299,299,"Nosepass","","m"],[300,300,"Skitty","","a"],[301,301,"Delcatty","","a"],[302,302,"Sableye","","pn"],[10066,302,"Sableye","Mega","pn","sableye-mega"],[303,303,"Mawile","","qr"],[10052,303,"Mawile","Mega","qr","mawile-mega"],[304,304,"Aron","","qm"],[305,305,"Lairon","","qm"],[306,306,"Aggron","","qm"],[10053,306,"Aggron","Mega","q","aggron-mega"],[307,307,"Meditite","","gk"],[308,308,"Medicham","","gk"],[10054,308,"Medicham","Mega","gk","medicham-mega"],[309,309,"Electrike","","e"],[310,310,"Manectric","","e"],[10055,310,"Manectric","Mega","e","manectric-mega"],[311,311,"Plusle","","e"],[312,312,"Minun","","e"],[313,313,"Volbeat","","l"],[314,314,"Illumise","","l"],[315,315,"Roselia","","dh"],[316,316,"Gulpin","","h"],[317,317,"Swalot","","h"],[318,318,"Carvanha","","cp"],[319,319,"Sharpedo","","cp"],[10070,319,"Sharpedo","Mega","cp","sharpedo-mega"],[320,320,"Wailmer","","c"],[321,321,"Wailord","","c"],[322,322,"Numel","","bi"],[323,323,"Camerupt","","bi"],[10087,323,"Camerupt","Mega","bi","camerupt-mega"],[324,324,"Torkoal","","b"],[325,325,"Spoink","","k"],[326,326,"Grumpig","","k"],[327,327,"Spinda","","a"],[328,328,"Trapinch","","i"],[329,329,"Vibrava","","io"],[330,330,"Flygon","","io"],[331,331,"Cacnea","","d"],[332,332,"Cacturne","","dp"],[333,333,"Swablu","","aj"],[334,334,"Altaria","","oj"],[10067,334,"Altaria","Mega","or","altaria-mega"],[335,335,"Zangoose","","a"],[336,336,"Seviper","","h"],[337,337,"Lunatone","","mk"],[338,338,"Solrock","","mk"],[339,339,"Barboach","","ci"],[340,340,"Whiscash","","ci"],[341,341,"Corphish","","c"],[342,342,"Crawdaunt","","cp"],[343,343,"Baltoy","","ik"],[344,344,"Claydol","","ik"],[345,345,"Lileep","","md"],[346,346,"Cradily","","md"],[347,347,"Anorith","","ml"],[348,348,"Armaldo","","ml"],[349,349,"Feebas","","c"],[350,350,"Milotic","","c"],[351,351,"Castform","","a"],[10013,351,"Castform","Forma Sol","b","castform-sunny"],[10014,351,"Castform","Forma Lluvia","c","castform-rainy"],[10015,351,"Castform","Forma Nieve","f","castform-snowy"],[352,352,"Kecleon","","a"],[353,353,"Shuppet","","n"],[354,354,"Banette","","n"],[10056,354,"Banette","Mega","n","banette-mega"],[355,355,"Duskull","","n"],[356,356,"Dusclops","","n"],[357,357,"Tropius","","dj"],[358,358,"Chimecho","","k"],[10306,358,"Chimecho","Mega","kq","chimecho-mega"],[359,359,"Absol","","p"],[10057,359,"Absol","Mega","p","absol-mega"],[10307,359,"Absol","Mega Z","pn","absol-mega-z"],[360,360,"Wynaut","","k"],[361,361,"Snorunt","","f"],[362,362,"Glalie","","f"],[10074,362,"Glalie","Mega","f","glalie-mega"],[363,363,"Spheal","","fc"],[364,364,"Sealeo","","fc"],[365,365,"Walrein","","fc"],[366,366,"Clamperl","","c"],[367,367,"Huntail","","c"],[368,368,"Gorebyss","","c"],[369,369,"Relicanth","","cm"],[370,370,"Luvdisc","","c"],[371,371,"Bagon","","o"],[372,372,"Shelgon","","o"],[373,373,"Salamence","","oj"],[10089,373,"Salamence","Mega","oj","salamence-mega"],[374,374,"Beldum","","qk"],[375,375,"Metang","","qk"],[376,376,"Metagross","","qk"],[10076,376,"Metagross","Mega","qk","metagross-mega"],[377,377,"Regirock","","m"],[378,378,"Regice","","f"],[379,379,"Registeel","","q"],[380,380,"Latias","","ok"],[10062,380,"Latias","Mega","ok","latias-mega"],[381,381,"Latios","","ok"],[10063,381,"Latios","Mega","ok","latios-mega"],[382,382,"Kyogre","","c"],[10077,382,"Kyogre","Primigenio","c","kyogre-primal"],[383,383,"Groudon","","i"],[10078,383,"Groudon","Primigenio","ib","groudon-primal"],[384,384,"Rayquaza","","oj"],[10079,384,"Rayquaza","Mega","oj","rayquaza-mega"],[385,385,"Jirachi","","qk"],[386,386,"Deoxys","","k"],[10001,386,"Deoxys","Forma Ataque","k","deoxys-attack"],[10002,386,"Deoxys","Forma Defensa","k","deoxys-defense"],[10003,386,"Deoxys","Forma Velocidad","k","deoxys-speed"],[387,387,"Turtwig","","d"],[388,388,"Grotle","","d"],[389,389,"Torterra","","di"],[390,390,"Chimchar","","b"],[391,391,"Monferno","","bg"],[392,392,"Infernape","","bg"],[393,393,"Piplup","","c"],[394,394,"Prinplup","","c"],[395,395,"Empoleon","","cq"],[396,396,"Starly","","aj"],[397,397,"Staravia","","aj"],[398,398,"Staraptor","","aj"],[10308,398,"Staraptor","Mega","gj","staraptor-mega"],[399,399,"Bidoof","","a"],[400,400,"Bibarel","","ac"],[401,401,"Kricketot","","l"],[402,402,"Kricketune","","l"],[403,403,"Shinx","","e"],[404,404,"Luxio","","e"],[405,405,"Luxray","","e"],[406,406,"Budew","","dh"],[407,407,"Roserade","","dh"],[408,408,"Cranidos","","m"],[409,409,"Rampardos","","m"],[410,410,"Shieldon","","mq"],[411,411,"Bastiodon","","mq"],[412,412,"Burmy","","l"],[413,413,"Wormadam","","ld"],[10004,413,"Wormadam","Tronco Arena","li","wormadam-sandy"],[10005,413,"Wormadam","Tronco Basura","lq","wormadam-trash"],[414,414,"Mothim","","lj"],[415,415,"Combee","","lj"],[416,416,"Vespiquen","","lj"],[417,417,"Pachirisu","","e"],[418,418,"Buizel","","c"],[419,419,"Floatzel","","c"],[420,420,"Cherubi","","d"],[421,421,"Cherrim","","d"],[422,422,"Shellos","","c"],[423,423,"Gastrodon","","ci"],[424,424,"Ambipom","","a"],[425,425,"Drifloon","","nj"],[426,426,"Drifblim","","nj"],[427,427,"Buneary","","a"],[428,428,"Lopunny","","a"],[10088,428,"Lopunny","Mega","ag","lopunny-mega"],[429,429,"Mismagius","","n"],[430,430,"Honchkrow","","pj"],[431,431,"Glameow","","a"],[432,432,"Purugly","","a"],[433,433,"Chingling","","k"],[434,434,"Stunky","","hp"],[435,435,"Skuntank","","hp"],[436,436,"Bronzor","","qk"],[437,437,"Bronzong","","qk"],[438,438,"Bonsly","","m"],[439,439,"Mime Jr.","","kr"],[440,440,"Happiny","","a"],[441,441,"Chatot","","aj"],[442,442,"Spiritomb","","np"],[443,443,"Gible","","oi"],[444,444,"Gabite","","oi"],[445,445,"Garchomp","","oi"],[10058,445,"Garchomp","Mega","oi","garchomp-mega"],[10309,445,"Garchomp","Mega Z","o","garchomp-mega-z"],[446,446,"Munchlax","","a"],[447,447,"Riolu","","g"],[448,448,"Lucario","","gq"],[10059,448,"Lucario","Mega","gq","lucario-mega"],[10310,448,"Lucario","Mega Z","gq","lucario-mega-z"],[449,449,"Hippopotas","","i"],[450,450,"Hippowdon","","i"],[451,451,"Skorupi","","hl"],[452,452,"Drapion","","hp"],[453,453,"Croagunk","","hg"],[454,454,"Toxicroak","","hg"],[455,455,"Carnivine","","d"],[456,456,"Finneon","","c"],[457,457,"Lumineon","","c"],[458,458,"Mantyke","","cj"],[459,459,"Snover","","df"],[460,460,"Abomasnow","","df"],[10060,460,"Abomasnow","Mega","df","abomasnow-mega"],[461,461,"Weavile","","pf"],[462,462,"Magnezone","","eq"],[463,463,"Lickilicky","","a"],[464,464,"Rhyperior","","im"],[465,465,"Tangrowth","","d"],[466,466,"Electivire","","e"],[467,467,"Magmortar","","b"],[468,468,"Togekiss","","rj"],[469,469,"Yanmega","","lj"],[470,470,"Leafeon","","d"],[471,471,"Glaceon","","f"],[472,472,"Gliscor","","ij"],[473,473,"Mamoswine","","fi"],[474,474,"Porygon-Z","","a"],[475,475,"Gallade","","kg"],[10068,475,"Gallade","Mega","kg","gallade-mega"],[476,476,"Probopass","","mq"],[477,477,"Dusknoir","","n"],[478,478,"Froslass","","fn"],[10285,478,"Froslass","Mega","fn","froslass-mega"],[479,479,"Rotom","","en"],[10008,479,"Rotom","Rotom Calor","eb","rotom-heat"],[10009,479,"Rotom","Rotom Lavado","ec","rotom-wash"],[10010,479,"Rotom","Rotom Frío","ef","rotom-frost"],[10011,479,"Rotom","Rotom Ventilador","ej","rotom-fan"],[10012,479,"Rotom","Rotom Corte","ed","rotom-mow"],[480,480,"Uxie","","k"],[481,481,"Mesprit","","k"],[482,482,"Azelf","","k"],[483,483,"Dialga","","qo"],[10245,483,"Dialga","Forma Origen","qo","dialga-origin"],[484,484,"Palkia","","co"],[10246,484,"Palkia","Forma Origen","co","palkia-origin"],[485,485,"Heatran","","bq"],[10311,485,"Heatran","Mega","bq","heatran-mega"],[486,486,"Regigigas","","a"],[487,487,"Giratina","","no"],[10007,487,"Giratina","Forma Origen","no","giratina-origin"],[488,488,"Cresselia","","k"],[489,489,"Phione","","c"],[490,490,"Manaphy","","c"],[491,491,"Darkrai","","p"],[10312,491,"Darkrai","Mega","p","darkrai-mega"],[492,492,"Shaymin","","d"],[10006,492,"Shaymin","Forma Cielo","dj","shaymin-sky"],[493,493,"Arceus","","a"],[494,494,"Victini","","kb"],[495,495,"Snivy","","d"],[496,496,"Servine","","d"],[497,497,"Serperior","","d"],[498,498,"Tepig","","b"],[499,499,"Pignite","","bg"],[500,500,"Emboar","","bg"],[10286,500,"Emboar","Mega","bg","emboar-mega"],[501,501,"Oshawott","","c"],[502,502,"Dewott","","c"],[503,503,"Samurott","","c"],[10236,503,"Samurott","Forma de Hisui","cp","samurott-hisui"],[504,504,"Patrat","","a"],[505,505,"Watchog","","a"],[506,506,"Lillipup","","a"],[507,507,"Herdier","","a"],[508,508,"Stoutland","","a"],[509,509,"Purrloin","","p"],[510,510,"Liepard","","p"],[511,511,"Pansage","","d"],[512,512,"Simisage","","d"],[513,513,"Pansear","","b"],[514,514,"Simisear","","b"],[515,515,"Panpour","","c"],[516,516,"Simipour","","c"],[517,517,"Munna","","k"],[518,518,"Musharna","","k"],[519,519,"Pidove","","aj"],[520,520,"Tranquill","","aj"],[521,521,"Unfezant","","aj"],[522,522,"Blitzle","","e"],[523,523,"Zebstrika","","e"],[524,524,"Roggenrola","","m"],[525,525,"Boldore","","m"],[526,526,"Gigalith","","m"],[527,527,"Woobat","","kj"],[528,528,"Swoobat","","kj"],[529,529,"Drilbur","","i"],[530,530,"Excadrill","","iq"],[10287,530,"Excadrill","Mega","iq","excadrill-mega"],[531,531,"Audino","","a"],[10069,531,"Audino","Mega","ar","audino-mega"],[532,532,"Timburr","","g"],[533,533,"Gurdurr","","g"],[534,534,"Conkeldurr","","g"],[535,535,"Tympole","","c"],[536,536,"Palpitoad","","ci"],[537,537,"Seismitoad","","ci"],[538,538,"Throh","","g"],[539,539,"Sawk","","g"],[540,540,"Sewaddle","","ld"],[541,541,"Swadloon","","ld"],[542,542,"Leavanny","","ld"],[543,543,"Venipede","","lh"],[544,544,"Whirlipede","","lh"],[545,545,"Scolipede","","lh"],[10288,545,"Scolipede","Mega","lh","scolipede-mega"],[546,546,"Cottonee","","dr"],[547,547,"Whimsicott","","dr"],[548,548,"Petilil","","d"],[549,549,"Lilligant","","d"],[10237,549,"Lilligant","Forma de Hisui","dg","lilligant-hisui"],[550,550,"Basculin","","c"],[10016,550,"Basculin","Forma Raya Azul","c","basculin-blue-striped"],[10247,550,"Basculin","Forma Raya Blanca","c","basculin-white-striped"],[551,551,"Sandile","","ip"],[552,552,"Krokorok","","ip"],[553,553,"Krookodile","","ip"],[554,554,"Darumaka","","b"],[10176,554,"Darumaka","Forma de Galar","f","darumaka-galar"],[555,555,"Darmanitan","","b"],[10177,555,"Darmanitan","Forma de Galar","f","darmanitan-galar-standard"],[556,556,"Maractus","","d"],[557,557,"Dwebble","","lm"],[558,558,"Crustle","","lm"],[559,559,"Scraggy","","pg"],[560,560,"Scrafty","","pg"],[10289,560,"Scrafty","Mega","pg","scrafty-mega"],[561,561,"Sigilyph","","kj"],[562,562,"Yamask","","n"],[10179,562,"Yamask","Forma de Galar","in","yamask-galar"],[563,563,"Cofagrigus","","n"],[564,564,"Tirtouga","","cm"],[565,565,"Carracosta","","cm"],[566,566,"Archen","","mj"],[567,567,"Archeops","","mj"],[568,568,"Trubbish","","h"],[569,569,"Garbodor","","h"],[10207,569,"Garbodor","Gigamax","h","garbodor-gmax"],[570,570,"Zorua","","p"],[10238,570,"Zorua","Forma de Hisui","an","zorua-hisui"],[571,571,"Zoroark","","p"],[10239,571,"Zoroark","Forma de Hisui","an","zoroark-hisui"],[572,572,"Minccino","","a"],[573,573,"Cinccino","","a"],[574,574,"Gothita","","k"],[575,575,"Gothorita","","k"],[576,576,"Gothitelle","","k"],[577,577,"Solosis","","k"],[578,578,"Duosion","","k"],[579,579,"Reuniclus","","k"],[580,580,"Ducklett","","cj"],[581,581,"Swanna","","cj"],[582,582,"Vanillite","","f"],[583,583,"Vanillish","","f"],[584,584,"Vanilluxe","","f"],[585,585,"Deerling","","ad"],[586,586,"Sawsbuck","","ad"],[587,587,"Emolga","","ej"],[588,588,"Karrablast","","l"],[589,589,"Escavalier","","lq"],[590,590,"Foongus","","dh"],[591,591,"Amoonguss","","dh"],[592,592,"Frillish","","cn"],[593,593,"Jellicent","","cn"],[594,594,"Alomomola","","c"],[595,595,"Joltik","","le"],[596,596,"Galvantula","","le"],[597,597,"Ferroseed","","dq"],[598,598,"Ferrothorn","","dq"],[599,599,"Klink","","q"],[600,600,"Klang","","q"],[601,601,"Klinklang","","q"],[602,602,"Tynamo","","e"],[603,603,"Eelektrik","","e"],[604,604,"Eelektross","","e"],[10290,604,"Eelektross","Mega","e","eelektross-mega"],[605,605,"Elgyem","","k"],[606,606,"Beheeyem","","k"],[607,607,"Litwick","","nb"],[608,608,"Lampent","","nb"],[609,609,"Chandelure","","nb"],[10291,609,"Chandelure","Mega","nb","chandelure-mega"],[610,610,"Axew","","o"],[611,611,"Fraxure","","o"],[612,612,"Haxorus","","o"],[613,613,"Cubchoo","","f"],[614,614,"Beartic","","f"],[615,615,"Cryogonal","","f"],[616,616,"Shelmet","","l"],[617,617,"Accelgor","","l"],[618,618,"Stunfisk","","ie"],[10180,618,"Stunfisk","Forma de Galar","iq","stunfisk-galar"],[619,619,"Mienfoo","","g"],[620,620,"Mienshao","","g"],[621,621,"Druddigon","","o"],[622,622,"Golett","","in"],[623,623,"Golurk","","in"],[10313,623,"Golurk","Mega","in","golurk-mega"],[624,624,"Pawniard","","pq"],[625,625,"Bisharp","","pq"],[626,626,"Bouffalant","","a"],[627,627,"Rufflet","","aj"],[628,628,"Braviary","","aj"],[10240,628,"Braviary","Forma de Hisui","kj","braviary-hisui"],[629,629,"Vullaby","","pj"],[630,630,"Mandibuzz","","pj"],[631,631,"Heatmor","","b"],[632,632,"Durant","","lq"],[633,633,"Deino","","po"],[634,634,"Zweilous","","po"],[635,635,"Hydreigon","","po"],[636,636,"Larvesta","","lb"],[637,637,"Volcarona","","lb"],[638,638,"Cobalion","","qg"],[639,639,"Terrakion","","mg"],[640,640,"Virizion","","dg"],[641,641,"Tornadus","","j"],[10019,641,"Tornadus","Forma Tótem","j","tornadus-therian"],[642,642,"Thundurus","","ej"],[10020,642,"Thundurus","Forma Tótem","ej","thundurus-therian"],[643,643,"Reshiram","","ob"],[644,644,"Zekrom","","oe"],[645,645,"Landorus","","ij"],[10021,645,"Landorus","Forma Tótem","ij","landorus-therian"],[646,646,"Kyurem","","of"],[10022,646,"Kyurem","Kyurem Negro","of","kyurem-black"],[10023,646,"Kyurem","Kyurem Blanco","of","kyurem-white"],[647,647,"Keldeo","","cg"],[10024,647,"Keldeo","Forma Brío","cg","keldeo-resolute"],[648,648,"Meloetta","","ak"],[10018,648,"Meloetta","Forma Danza","ag","meloetta-pirouette"],[649,649,"Genesect","","lq"],[650,650,"Chespin","","d"],[651,651,"Quilladin","","d"],[652,652,"Chesnaught","","dg"],[10292,652,"Chesnaught","Mega","dg","chesnaught-mega"],[653,653,"Fennekin","","b"],[654,654,"Braixen","","b"],[655,655,"Delphox","","bk"],[10293,655,"Delphox","Mega","bk","delphox-mega"],[656,656,"Froakie","","c"],[657,657,"Frogadier","","c"],[658,658,"Greninja","","cp"],[10117,658,"Greninja","Forma Ash","cp","greninja-ash"],[10294,658,"Greninja","Mega","cp","greninja-mega"],[659,659,"Bunnelby","","a"],[660,660,"Diggersby","","ai"],[661,661,"Fletchling","","aj"],[662,662,"Fletchinder","","bj"],[663,663,"Talonflame","","bj"],[664,664,"Scatterbug","","l"],[665,665,"Spewpa","","l"],[666,666,"Vivillon","","lj"],[667,667,"Litleo","","ba"],[668,668,"Pyroar","","ba"],[10295,668,"Pyroar","Mega","ba","pyroar-mega"],[669,669,"Flabébé","","r"],[670,670,"Floette","","r"],[10061,670,"Floette","Flor Eterna","r","floette-eternal"],[10296,670,"Floette","Mega","r","floette-mega"],[671,671,"Florges","","r"],[672,672,"Skiddo","","d"],[673,673,"Gogoat","","d"],[674,674,"Pancham","","g"],[675,675,"Pangoro","","gp"],[676,676,"Furfrou","","a"],[677,677,"Espurr","","k"],[678,678,"Meowstic","","k"],[10314,678,"Meowstic","Mega ♂","k","meowstic-male-mega"],[10326,678,"Meowstic","Mega ♀","k","meowstic-female-mega"],[679,679,"Honedge","","qn"],[680,680,"Doublade","","qn"],[681,681,"Aegislash","","qn"],[682,682,"Spritzee","","r"],[683,683,"Aromatisse","","r"],[684,684,"Swirlix","","r"],[685,685,"Slurpuff","","r"],[686,686,"Inkay","","pk"],[687,687,"Malamar","","pk"],[10297,687,"Malamar","Mega","pk","malamar-mega"],[688,688,"Binacle","","mc"],[689,689,"Barbaracle","","mc"],[10298,689,"Barbaracle","Mega","mg","barbaracle-mega"],[690,690,"Skrelp","","hc"],[691,691,"Dragalge","","ho"],[10299,691,"Dragalge","Mega","ho","dragalge-mega"],[692,692,"Clauncher","","c"],[693,693,"Clawitzer","","c"],[694,694,"Helioptile","","ea"],[695,695,"Heliolisk","","ea"],[696,696,"Tyrunt","","mo"],[697,697,"Tyrantrum","","mo"],[698,698,"Amaura","","mf"],[699,699,"Aurorus","","mf"],[700,700,"Sylveon","","r"],[701,701,"Hawlucha","","gj"],[10300,701,"Hawlucha","Mega","gj","hawlucha-mega"],[702,702,"Dedenne","","er"],[703,703,"Carbink","","mr"],[704,704,"Goomy","","o"],[705,705,"Sliggoo","","o"],[10241,705,"Sliggoo","Forma de Hisui","qo","sliggoo-hisui"],[706,706,"Goodra","","o"],[10242,706,"Goodra","Forma de Hisui","qo","goodra-hisui"],[707,707,"Klefki","","qr"],[708,708,"Phantump","","nd"],[709,709,"Trevenant","","nd"],[710,710,"Pumpkaboo","","nd"],[711,711,"Gourgeist","","nd"],[712,712,"Bergmite","","f"],[713,713,"Avalugg","","f"],[10243,713,"Avalugg","Forma de Hisui","fm","avalugg-hisui"],[714,714,"Noibat","","jo"],[715,715,"Noivern","","jo"],[716,716,"Xerneas","","r"],[717,717,"Yveltal","","pj"],[718,718,"Zygarde","","oi"],[10120,718,"Zygarde","Forma Completa","oi","zygarde-complete"],[10181,718,"Zygarde","Forma 10%","oi","zygarde-10"],[10301,718,"Zygarde","Mega","oi","zygarde-mega"],[719,719,"Diancie","","mr"],[10075,719,"Diancie","Mega","mr","diancie-mega"],[720,720,"Hoopa","","kn"],[10086,720,"Hoopa","Hoopa Desatado","kp","hoopa-unbound"],[721,721,"Volcanion","","bc"],[722,722,"Rowlet","","dj"],[723,723,"Dartrix","","dj"],[724,724,"Decidueye","","dn"],[10244,724,"Decidueye","Forma de Hisui","dg","decidueye-hisui"],[725,725,"Litten","","b"],[726,726,"Torracat","","b"],[727,727,"Incineroar","","bp"],[728,728,"Popplio","","c"],[729,729,"Brionne","","c"],[730,730,"Primarina","","cr"],[731,731,"Pikipek","","aj"],[732,732,"Trumbeak","","aj"],[733,733,"Toucannon","","aj"],[734,734,"Yungoos","","a"],[735,735,"Gumshoos","","a"],[736,736,"Grubbin","","l"],[737,737,"Charjabug","","le"],[738,738,"Vikavolt","","le"],[739,739,"Crabrawler","","g"],[740,740,"Crabominable","","gf"],[10315,740,"Crabominable","Mega","gf","crabominable-mega"],[741,741,"Oricorio","","bj"],[10123,741,"Oricorio","Estilo Animado","ej","oricorio-pom-pom"],[10124,741,"Oricorio","Estilo Plácido","kj","oricorio-pau"],[10125,741,"Oricorio","Estilo Refinado","nj","oricorio-sensu"],[742,742,"Cutiefly","","lr"],[743,743,"Ribombee","","lr"],[744,744,"Rockruff","","m"],[745,745,"Lycanroc","","m"],[10126,745,"Lycanroc","Forma Nocturna","m","lycanroc-midnight"],[10152,745,"Lycanroc","Forma Crepuscular","m","lycanroc-dusk"],[746,746,"Wishiwashi","","c"],[747,747,"Mareanie","","hc"],[748,748,"Toxapex","","hc"],[749,749,"Mudbray","","i"],[750,750,"Mudsdale","","i"],[751,751,"Dewpider","","cl"],[752,752,"Araquanid","","cl"],[753,753,"Fomantis","","d"],[754,754,"Lurantis","","d"],[755,755,"Morelull","","dr"],[756,756,"Shiinotic","","dr"],[757,757,"Salandit","","hb"],[758,758,"Salazzle","","hb"],[759,759,"Stufful","","ag"],[760,760,"Bewear","","ag"],[761,761,"Bounsweet","","d"],[762,762,"Steenee","","d"],[763,763,"Tsareena","","d"],[764,764,"Comfey","","r"],[765,765,"Oranguru","","ak"],[766,766,"Passimian","","g"],[767,767,"Wimpod","","lc"],[768,768,"Golisopod","","lc"],[10316,768,"Golisopod","Mega","lq","golisopod-mega"],[769,769,"Sandygast","","ni"],[770,770,"Palossand","","ni"],[771,771,"Pyukumuku","","c"],[772,772,"Type: Null","","a"],[773,773,"Silvally","","a"],[774,774,"Minior","","mj"],[775,775,"Komala","","a"],[776,776,"Turtonator","","bo"],[777,777,"Togedemaru","","eq"],[778,778,"Mimikyu","","nr"],[779,779,"Bruxish","","ck"],[780,780,"Drampa","","ao"],[10302,780,"Drampa","Mega","ao","drampa-mega"],[781,781,"Dhelmise","","nd"],[782,782,"Jangmo-o","","o"],[783,783,"Hakamo-o","","og"],[784,784,"Kommo-o","","og"],[785,785,"Tapu Koko","","er"],[786,786,"Tapu Lele","","kr"],[787,787,"Tapu Bulu","","dr"],[788,788,"Tapu Fini","","cr"],[789,789,"Cosmog","","k"],[790,790,"Cosmoem","","k"],[791,791,"Solgaleo","","kq"],[792,792,"Lunala","","kn"],[793,793,"Nihilego","","mh"],[794,794,"Buzzwole","","lg"],[795,795,"Pheromosa","","lg"],[796,796,"Xurkitree","","e"],[797,797,"Celesteela","","qj"],[798,798,"Kartana","","dq"],[799,799,"Guzzlord","","po"],[800,800,"Necrozma","","k"],[10155,800,"Necrozma","Melena Crepuscular","kq","necrozma-dusk"],[10156,800,"Necrozma","Alas del Alba","kn","necrozma-dawn"],[10157,800,"Necrozma","Ultra-Necrozma","ko","necrozma-ultra"],[801,801,"Magearna","","qr"],[10147,801,"Magearna","Color Vetusto","qr","magearna-original"],[10317,801,"Magearna","Mega","qr","magearna-mega"],[10318,801,"Magearna","Mega · Color Vetusto","qr","magearna-original-mega"],[802,802,"Marshadow","","gn"],[803,803,"Poipole","","h"],[804,804,"Naganadel","","ho"],[805,805,"Stakataka","","mq"],[806,806,"Blacephalon","","bn"],[807,807,"Zeraora","","e"],[10319,807,"Zeraora","Mega","e","zeraora-mega"],[808,808,"Meltan","","q"],[809,809,"Melmetal","","q"],[10208,809,"Melmetal","Gigamax","q","melmetal-gmax"],[810,810,"Grookey","","d"],[811,811,"Thwackey","","d"],[812,812,"Rillaboom","","d"],[10209,812,"Rillaboom","Gigamax","d","rillaboom-gmax"],[813,813,"Scorbunny","","b"],[814,814,"Raboot","","b"],[815,815,"Cinderace","","b"],[10210,815,"Cinderace","Gigamax","b","cinderace-gmax"],[816,816,"Sobble","","c"],[817,817,"Drizzile","","c"],[818,818,"Inteleon","","c"],[10211,818,"Inteleon","Gigamax","c","inteleon-gmax"],[819,819,"Skwovet","","a"],[820,820,"Greedent","","a"],[821,821,"Rookidee","","j"],[822,822,"Corvisquire","","j"],[823,823,"Corviknight","","jq"],[10212,823,"Corviknight","Gigamax","jq","corviknight-gmax"],[824,824,"Blipbug","","l"],[825,825,"Dottler","","lk"],[826,826,"Orbeetle","","lk"],[10213,826,"Orbeetle","Gigamax","lk","orbeetle-gmax"],[827,827,"Nickit","","p"],[828,828,"Thievul","","p"],[829,829,"Gossifleur","","d"],[830,830,"Eldegoss","","d"],[831,831,"Wooloo","","a"],[832,832,"Dubwool","","a"],[833,833,"Chewtle","","c"],[834,834,"Drednaw","","cm"],[10214,834,"Drednaw","Gigamax","cm","drednaw-gmax"],[835,835,"Yamper","","e"],[836,836,"Boltund","","e"],[837,837,"Rolycoly","","m"],[838,838,"Carkol","","mb"],[839,839,"Coalossal","","mb"],[10215,839,"Coalossal","Gigamax","mb","coalossal-gmax"],[840,840,"Applin","","do"],[841,841,"Flapple","","do"],[10216,841,"Flapple","Gigamax","do","flapple-gmax"],[842,842,"Appletun","","do"],[10217,842,"Appletun","Gigamax","do","appletun-gmax"],[843,843,"Silicobra","","i"],[844,844,"Sandaconda","","i"],[10218,844,"Sandaconda","Gigamax","i","sandaconda-gmax"],[845,845,"Cramorant","","jc"],[846,846,"Arrokuda","","c"],[847,847,"Barraskewda","","c"],[848,848,"Toxel","","eh"],[849,849,"Toxtricity","","eh"],[10184,849,"Toxtricity","Forma Grave","eh","toxtricity-low-key"],[10219,849,"Toxtricity","Gigamax (Aguda)","eh","toxtricity-amped-gmax"],[10228,849,"Toxtricity","Gigamax (Grave)","eh","toxtricity-low-key-gmax"],[850,850,"Sizzlipede","","bl"],[851,851,"Centiskorch","","bl"],[10220,851,"Centiskorch","Gigamax","bl","centiskorch-gmax"],[852,852,"Clobbopus","","g"],[853,853,"Grapploct","","g"],[854,854,"Sinistea","","n"],[855,855,"Polteageist","","n"],[856,856,"Hatenna","","k"],[857,857,"Hattrem","","k"],[858,858,"Hatterene","","kr"],[10221,858,"Hatterene","Gigamax","kr","hatterene-gmax"],[859,859,"Impidimp","","pr"],[860,860,"Morgrem","","pr"],[861,861,"Grimmsnarl","","pr"],[10222,861,"Grimmsnarl","Gigamax","pr","grimmsnarl-gmax"],[862,862,"Obstagoon","","pa"],[863,863,"Perrserker","","q"],[864,864,"Cursola","","n"],[865,865,"Sirfetch’d","","g"],[866,866,"Mr. Rime","","fk"],[867,867,"Runerigus","","in"],[868,868,"Milcery","","r"],[869,869,"Alcremie","","r"],[10223,869,"Alcremie","Gigamax","r","alcremie-gmax"],[870,870,"Falinks","","g"],[10303,870,"Falinks","Mega","g","falinks-mega"],[871,871,"Pincurchin","","e"],[872,872,"Snom","","fl"],[873,873,"Frosmoth","","fl"],[874,874,"Stonjourner","","m"],[875,875,"Eiscue","","f"],[876,876,"Indeedee","","ka"],[877,877,"Morpeko","","ep"],[878,878,"Cufant","","q"],[879,879,"Copperajah","","q"],[10224,879,"Copperajah","Gigamax","q","copperajah-gmax"],[880,880,"Dracozolt","","eo"],[881,881,"Arctozolt","","ef"],[882,882,"Dracovish","","co"],[883,883,"Arctovish","","cf"],[884,884,"Duraludon","","qo"],[10225,884,"Duraludon","Gigamax","qo","duraludon-gmax"],[885,885,"Dreepy","","on"],[886,886,"Drakloak","","on"],[887,887,"Dragapult","","on"],[888,888,"Zacian","","r"],[10188,888,"Zacian","Espada Suprema","rq","zacian-crowned"],[889,889,"Zamazenta","","g"],[10189,889,"Zamazenta","Escudo Supremo","gq","zamazenta-crowned"],[890,890,"Eternatus","","ho"],[10190,890,"Eternatus","Dinamax Infinito","ho","eternatus-eternamax"],[891,891,"Kubfu","","g"],[892,892,"Urshifu","","gp"],[10191,892,"Urshifu","Estilo Fluido","gc","urshifu-rapid-strike"],[10226,892,"Urshifu","Gigamax (Brusco)","gp","urshifu-single-strike-gmax"],[10227,892,"Urshifu","Gigamax (Fluido)","gc","urshifu-rapid-strike-gmax"],[893,893,"Zarude","","pd"],[10192,893,"Zarude","Papá","pd","zarude-dada"],[894,894,"Regieleki","","e"],[895,895,"Regidrago","","o"],[896,896,"Glastrier","","f"],[897,897,"Spectrier","","n"],[898,898,"Calyrex","","kd"],[10193,898,"Calyrex","Jinete Glacial","kf","calyrex-ice"],[10194,898,"Calyrex","Jinete Espectral","kn","calyrex-shadow"],[899,899,"Wyrdeer","","ak"],[900,900,"Kleavor","","lm"],[901,901,"Ursaluna","","ia"],[10272,901,"Ursaluna","Luna Carmesí","ia","ursaluna-bloodmoon"],[902,902,"Basculegion","","cn"],[903,903,"Sneasler","","gh"],[904,904,"Overqwil","","ph"],[905,905,"Enamorus","","rj"],[10249,905,"Enamorus","Forma Tótem","rj","enamorus-therian"],[906,906,"Sprigatito","","d"],[907,907,"Floragato","","d"],[908,908,"Meowscarada","","dp"],[909,909,"Fuecoco","","b"],[910,910,"Crocalor","","b"],[911,911,"Skeledirge","","bn"],[912,912,"Quaxly","","c"],[913,913,"Quaxwell","","c"],[914,914,"Quaquaval","","cg"],[915,915,"Lechonk","","a"],[916,916,"Oinkologne","","a"],[917,917,"Tarountula","","l"],[918,918,"Spidops","","l"],[919,919,"Nymble","","l"],[920,920,"Lokix","","lp"],[921,921,"Pawmi","","e"],[922,922,"Pawmo","","eg"],[923,923,"Pawmot","","eg"],[924,924,"Tandemaus","","a"],[925,925,"Maushold","","a"],[926,926,"Fidough","","r"],[927,927,"Dachsbun","","r"],[928,928,"Smoliv","","da"],[929,929,"Dolliv","","da"],[930,930,"Arboliva","","da"],[931,931,"Squawkabilly","","aj"],[10260,931,"Squawkabilly","Plumaje Azul","aj","squawkabilly-blue-plumage"],[10261,931,"Squawkabilly","Plumaje Amarillo","aj","squawkabilly-yellow-plumage"],[10262,931,"Squawkabilly","Plumaje Blanco","aj","squawkabilly-white-plumage"],[932,932,"Nacli","","m"],[933,933,"Naclstack","","m"],[934,934,"Garganacl","","m"],[935,935,"Charcadet","","b"],[936,936,"Armarouge","","bk"],[937,937,"Ceruledge","","bn"],[938,938,"Tadbulb","","e"],[939,939,"Bellibolt","","e"],[940,940,"Wattrel","","ej"],[941,941,"Kilowattrel","","ej"],[942,942,"Maschiff","","p"],[943,943,"Mabosstiff","","p"],[944,944,"Shroodle","","ha"],[945,945,"Grafaiai","","ha"],[946,946,"Bramblin","","dn"],[947,947,"Brambleghast","","dn"],[948,948,"Toedscool","","id"],[949,949,"Toedscruel","","id"],[950,950,"Klawf","","m"],[951,951,"Capsakid","","d"],[952,952,"Scovillain","","db"],[10320,952,"Scovillain","Mega","db","scovillain-mega"],[953,953,"Rellor","","l"],[954,954,"Rabsca","","lk"],[955,955,"Flittle","","k"],[956,956,"Espathra","","k"],[957,957,"Tinkatink","","rq"],[958,958,"Tinkatuff","","rq"],[959,959,"Tinkaton","","rq"],[960,960,"Wiglett","","c"],[961,961,"Wugtrio","","c"],[962,962,"Bombirdier","","jp"],[963,963,"Finizen","","c"],[964,964,"Palafin","","c"],[10256,964,"Palafin","Forma Heroica","c","palafin-hero"],[965,965,"Varoom","","qh"],[966,966,"Revavroom","","qh"],[967,967,"Cyclizar","","oa"],[968,968,"Orthworm","","q"],[969,969,"Glimmet","","mh"],[970,970,"Glimmora","","mh"],[10321,970,"Glimmora","Mega","mh","glimmora-mega"],[971,971,"Greavard","","n"],[972,972,"Houndstone","","n"],[973,973,"Flamigo","","jg"],[974,974,"Cetoddle","","f"],[975,975,"Cetitan","","f"],[976,976,"Veluza","","ck"],[977,977,"Dondozo","","c"],[978,978,"Tatsugiri","","oc"],[10258,978,"Tatsugiri","Forma Lánguida","oc","tatsugiri-droopy"],[10259,978,"Tatsugiri","Forma Recta","oc","tatsugiri-stretchy"],[10322,978,"Tatsugiri","Mega · Curvada","oc","tatsugiri-curly-mega"],[10323,978,"Tatsugiri","Mega · Lánguida","oc","tatsugiri-droopy-mega"],[10324,978,"Tatsugiri","Mega · Recta","oc","tatsugiri-stretchy-mega"],[979,979,"Annihilape","","gn"],[980,980,"Clodsire","","hi"],[981,981,"Farigiraf","","ak"],[982,982,"Dudunsparce","","a"],[10255,982,"Dudunsparce","Forma Tres Segmentos","a","dudunsparce-three-segment"],[983,983,"Kingambit","","pq"],[984,984,"Great Tusk","","ig"],[985,985,"Scream Tail","","rk"],[986,986,"Brute Bonnet","","dp"],[987,987,"Flutter Mane","","nr"],[988,988,"Slither Wing","","lg"],[989,989,"Sandy Shocks","","ei"],[990,990,"Iron Treads","","iq"],[991,991,"Iron Bundle","","fc"],[992,992,"Iron Hands","","ge"],[993,993,"Iron Jugulis","","pj"],[994,994,"Iron Moth","","bh"],[995,995,"Iron Thorns","","me"],[996,996,"Frigibax","","of"],[997,997,"Arctibax","","of"],[998,998,"Baxcalibur","","of"],[10325,998,"Baxcalibur","Mega","of","baxcalibur-mega"],[999,999,"Gimmighoul","","n"],[10263,999,"Gimmighoul","Forma Andante","n","gimmighoul-roaming"],[1000,1000,"Gholdengo","","qn"],[1001,1001,"Wo-Chien","","pd"],[1002,1002,"Chien-Pao","","pf"],[1003,1003,"Ting-Lu","","pi"],[1004,1004,"Chi-Yu","","pb"],[1005,1005,"Roaring Moon","","op"],[1006,1006,"Iron Valiant","","rg"],[1007,1007,"Koraidon","","go"],[1008,1008,"Miraidon","","eo"],[1009,1009,"Walking Wake","","co"],[1010,1010,"Iron Leaves","","dk"],[1011,1011,"Dipplin","","do"],[1012,1012,"Poltchageist","","dn"],[1013,1013,"Sinistcha","","dn"],[1014,1014,"Okidogi","","hg"],[1015,1015,"Munkidori","","hk"],[1016,1016,"Fezandipiti","","hr"],[1017,1017,"Ogerpon","","d"],[10273,1017,"Ogerpon","Máscara Fuente","dc","ogerpon-wellspring-mask"],[10274,1017,"Ogerpon","Máscara Horno","db","ogerpon-hearthflame-mask"],[10275,1017,"Ogerpon","Máscara Cimiento","dm","ogerpon-cornerstone-mask"],[1018,1018,"Archaludon","","qo"],[1019,1019,"Hydrapple","","do"],[1020,1020,"Gouging Fire","","bo"],[1021,1021,"Raging Bolt","","eo"],[1022,1022,"Iron Boulder","","mk"],[1023,1023,"Iron Crown","","qk"],[1024,1024,"Terapagos","","a"],[10276,1024,"Terapagos","Forma Teracristal","a","terapagos-terastal"],[1025,1025,"Pecharunt","","hn"]];
+
+const TESS = {
+  script: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js',
+  workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
+  corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',
+  langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'
+};
+/* Imágenes de PokéAPI. Cada entrada usa su ID exacto de PokéAPI (columna 0 de DEX):
+   las formas tienen ID propio, p. ej. Charizard Mega X = 10034, Raichu de Alola = 10100,
+   Charizard Gigamax = 10196, Arcanine de Hisui = 10230, Tauros de Paldea (Acuática) = 10252.
+   Orden de carga: Official Artwork HD → sprite normal → placeholder con número e iniciales. */
+const RAW = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const ART = id => `${RAW}other/official-artwork/${id}.png`;
+const ART_SHINY = id => `${RAW}other/official-artwork/shiny/${id}.png`;
+const SPRITE = id => `${RAW}${id}.png`;
+const SHINY = id => `${RAW}shiny/${id}.png`;
+
+const TYPES = [
+  ['normal','Normal','#9FA19F'],['fire','Fuego','#E62829'],['water','Agua','#2980EF'],['grass','Planta','#3FA129'],
+  ['electric','Eléctrico','#E0AC00'],['ice','Hielo','#3DC7EF'],['fighting','Lucha','#FF8000'],['poison','Veneno','#9141CB'],
+  ['ground','Tierra','#915121'],['flying','Volador','#6FA6E0'],['psychic','Psíquico','#EF4179'],['bug','Bicho','#91A119'],
+  ['rock','Roca','#AFA981'],['ghost','Fantasma','#704170'],['dragon','Dragón','#5060E1'],['dark','Siniestro','#624D4E'],
+  ['steel','Acero','#60A1B8'],['fairy','Hada','#EF70EF']
+];
+const VARS = [
+  {k:'n',  l:'Normal / Común',              c:'Normal',   s:'Común · Poco común · Rara',  vc:'#CBD5E1'},
+  {k:'r',  l:'Reverse Holo',                c:'Reverse',  s:'Brillo en el fondo',          vc:'#93C5FD'},
+  {k:'h',  l:'Holo',                        c:'Holo',     s:'Ilustración holográfica',     vc:'#60A5FA'},
+  {k:'x',  l:'EX / V / VMAX / VSTAR',       c:'EX / V',   s:'También ex, GX, Radiant',     vc:'#F472B6'},
+  {k:'ir', l:'Illustration Rare / Art Rare',c:'IR / AR',  s:'IR · AR · CHR',               vc:'#FBBF24', art:1},
+  {k:'sir',l:'Special Illustration / Alt Art',c:'SIR / Alt',s:'SIR · SAR · Alt Art',       vc:'#F59E0B', art:1},
+  {k:'fa', l:'Full Art / Gold / Shiny',     c:'Full Art', s:'FA · UR · Gold · Shiny',      vc:'#E879F9', art:1}
+];
+const VMAP = Object.fromEntries(VARS.map(v => [v.k, v]));
+const GENS = [151,251,386,493,649,721,809,905,1025];
+const NOTE_CHIPS = ['Me falta en español','Idioma JP','Idioma EN','Comprada en card show','Para intercambio','Graduada (PSA/CGC)'];
+const ICONS = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M9 7h7M9 11h5"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M8 17v-4M13 17V8M18 17v-7"/>',
+  sliders:'<path d="M20 7h-9M14 17H4"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  sheet:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  cloud:'<path d="M12 13v8M8 17l4 4 4-4"/><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/>',
+  phone:'<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/>',
+  trash:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  image:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+  zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4"/>'
+};
+const icon = (n, s = 20, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+
+/* ======================= UTILIDADES ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => '#' + String(n).padStart(3, '0');
+const fmt = n => n.toLocaleString('es-MX');
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const genOf = n => { for (let i = 0; i < GENS.length; i++) if (n <= GENS[i]) return i + 1; return 9; };
+const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/♀/g, ' f').replace(/♂/g, ' m').replace(/['’`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const letters = s => norm(s).replace(/[^a-z]/g, '');
+const decodeT = s => [...(s || '')].map(c => c.charCodeAt(0) - 97).filter(i => i >= 0 && i < 18);
+const typeBadge = (t, lg) => `<span class="tb ${lg ? 'lg' : 'text-[10px] px-1.5 py-0.5'}" style="background:${TYPES[t][2]}">${TYPES[t][1]}</span>`;
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { toast('No se pudo guardar: el almacenamiento está lleno'); return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+function lev(a, b) {
+  if (a === b) return 0; if (!a.length) return b.length; if (!b.length) return a.length;
+  let prev = new Array(b.length + 1), cur = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    [prev, cur] = [cur, prev];
+  }
+  return prev[b.length];
+}
+function download(name, text, type) {
+  const blob = new Blob([text], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+/* ======================= ESTADO ======================= */
+let settings = Object.assign({pocket: 9, pages: 40, forms: true, view: 'grid', img: 'hd'}, LS.get('pbd.settings', {}));
+let progress = LS.get('pbd.progress', {});
+let customList = LS.get('pbd.list', null);
+let extra = LS.get('pbd.extra', []);
+let FORM_IDS = {}, ALL = [], BYID = new Map(), MATCH = new Map(), SPECIES = [], ENTRIES = [], BYKEY = new Map(), BYNUM = new Map();
+const F = {st: 'all', gen: 0, q: ''};
+
+const saveProgress = debounce(() => LS.set('pbd.progress', progress), 150);
+const saveSettings = () => LS.set('pbd.settings', settings);
+function flush() { LS.set('pbd.progress', progress); }
+addEventListener('pagehide', flush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+/* ---------- tokens para emparejar nombres de listas externas ---------- */
+const TOKMAP = {alolan:'alola',galarian:'galar',hisuian:'hisui',paldean:'paldea',gigantamax:'gmax',gigamax:'gmax',megaevolucion:'mega',primigenio:'primal',primigenia:'primal',regresion:'primal',hembra:'f',female:'f',macho:'m',male:'m',origen:'origin',totem:'therian'};
+const TOKDROP = new Set(['de','del','la','el','forma','form','forme','region','regional','estilo','style']);
+const tok = s => [...new Set(norm(s).split(' ').filter(Boolean).map(w => TOKMAP[w] || w).filter(w => !TOKDROP.has(w)))].sort().join(' ');
+
+function buildBase() {
+  const seen = new Set(); ALL = [];
+  for (const r of DEX.concat(extra)) if (!seen.has(r[0])) { seen.add(r[0]); ALL.push(r); }
+  ALL.sort((a, b) => a[1] - b[1] || (a[0] > 10000) - (b[0] > 10000) || a[0] - b[0]);
+  BYID = new Map(ALL.map(r => [r[0], r]));
+  MATCH = new Map(); SPECIES = [];
+  const add = (k, id) => { if (k && !MATCH.has(k)) MATCH.set(k, id); };
+  for (const r of ALL) if (r[0] < 10000) { add(tok(r[2]), r[0]); SPECIES[r[1]] = {n: r[1], name: r[2], key: letters(r[2])}; }
+  FORM_IDS = {};
+  for (const r of ALL) if (r[0] > 10000) {
+    if (r[5]) FORM_IDS[r[5]] = r[0];
+    add(tok((r[5] || '').replace(/-/g, ' ')), r[0]);
+    add(tok(r[2] + ' ' + r[3]), r[0]);
+    add(tok(r[2] + ' ' + (r[5] || '').replace(/-/g, ' ')), r[0]);
+  }
+}
+function buildEntries() {
+  let list;
+  if (customList && customList.length) list = customList.map(e => Object.assign({}, e));
+  else list = ALL.filter(r => settings.forms || r[0] < 10000).map(r => ({k: 'p' + r[0], n: r[1], nm: r[2], f: r[3] || '', sid: r[0], t: decodeT(r[4])}));
+  const per = +settings.pocket || 9, perB = per * (+settings.pages || 40);
+  list.forEach((e, i) => {
+    e.i = i; e.g = genOf(e.n || 1);
+    if (!(e.b > 0 && e.p > 0 && e.s > 0)) { e.b = Math.floor(i / perB) + 1; e.p = Math.floor((i % perB) / per) + 1; e.s = (i % per) + 1; e.auto = 1; }
+    const row = BYID.get(e.sid);
+    e.tk = [...new Set((norm(e.nm + ' ' + e.f + ' ' + (row && row[5] ? row[5].replace(/-/g, ' ') : '')) + ' ' + e.n).split(' ').filter(Boolean))];
+    e.q = ' ' + e.tk.join(' ') + ' ';
+  });
+  ENTRIES = list; BYKEY = new Map(list.map(e => [e.k, e]));
+  BYNUM = new Map(); for (const e of list) { if (!BYNUM.has(e.n)) BYNUM.set(e.n, []); BYNUM.get(e.n).push(e); }
+}
+const imgId = e => e.sid || 0;
+const srcs = (id, shiny) => shiny ? [ART_SHINY(id), SHINY(id)] : settings.img === 'lite' ? [SPRITE(id), ART(id)] : [ART(id), SPRITE(id)];
+const tcol = e => e.t && e.t.length ? TYPES[e.t[0]][2] : '#64748B';
+function initials(name) {
+  const w = String(name || '?').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!w.length) return '?';
+  return w.length > 1 ? (w[0][0] + w[1][0]).toUpperCase() : w[0][0].toUpperCase() + (w[0][1] || '').toLowerCase();
+}
+/* imagen grande de la cuadrícula: el placeholder queda debajo, así nunca hay un cuadro vacío */
+function artHTML(e, eager) {
+  const id = imgId(e), [a, b] = id ? srcs(id) : [];
+  return `<div class="c-art" style="--tc:${tcol(e)}"><span class="c-ph"><b>${esc(initials(e.nm))}</b><small>${pad(e.n)}</small></span>`
+    + (id ? `<img ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" alt="" src="${a}" data-alt="${b}">` : '') + '</div>';
+}
+/* imagen suelta (ficha, escáner, búsqueda) con el mismo respaldo */
+function pic(e, size, opt = {}) {
+  const id = imgId(e), ph = `<span class="ph-inline" style="--tc:${tcol(e)};width:${size}px;height:${size}px;font-size:${Math.round(size * .3)}px;${opt.style || ''}">${esc(initials(e.nm))}${size >= 60 ? `<small>${pad(e.n)}</small>` : ''}</span>`;
+  if (!id) return ph;
+  const [a, b] = srcs(id, opt.shiny);
+  return `<img src="${a}" data-alt="${b}" data-ph="${esc(ph)}" width="${size}" height="${size}" alt="" decoding="async"${opt.lazy ? ' loading="lazy"' : ''} style="width:${size}px;height:${size}px;object-fit:contain;flex:none;${opt.style || ''}">`;
+}
+const locTxt = e => `Binder ${e.b} · Pág ${e.p} · Slot ${e.s}`;
+
+/* ---------- progreso ---------- */
+const rec = k => progress[k];
+const qty = (k, v) => (progress[k] && progress[k].v && progress[k].v[v] && progress[k].v[v].q) || 0;
+const ownedVars = k => VARS.filter(v => qty(k, v.k) > 0);
+const isOwned = k => VARS.some(v => qty(k, v.k) > 0);
+const hasArt = k => VARS.some(v => v.art && qty(k, v.k) > 0);
+const hasIRSIR = k => qty(k, 'ir') > 0 || qty(k, 'sir') > 0;
+const isWish = k => !!(progress[k] && progress[k].w);
+function ensure(k) { if (!progress[k]) progress[k] = {v: {}}; if (!progress[k].v) progress[k].v = {}; return progress[k]; }
+function tidy(k) {
+  const r = progress[k]; if (!r) return;
+  for (const v in r.v) if (!(r.v[v].q > 0) && !r.v[v].s) delete r.v[v];
+  if (!Object.keys(r.v).length && !r.note && !r.w) delete progress[k];
+}
+function setQty(k, v, q) {
+  const r = ensure(k); q = Math.max(0, Math.min(99, q));
+  if (!r.v[v]) r.v[v] = {q: 0};
+  r.v[v].q = q; r.t = Date.now();
+  if (q > 0 && r.w && isOwned(k)) { /* se queda en wishlist si el usuario quiere; no se quita sola */ }
+  tidy(k); saveProgress(); persistOnce(); changed(k);
+}
+function setField(k, field, val) { const r = ensure(k); r[field] = val; r.t = Date.now(); tidy(k); saveProgress(); changed(k); }
+function setSet(k, v, s) { const r = ensure(k); if (!r.v[v]) r.v[v] = {q: 0}; r.v[v].s = s; tidy(k); saveProgress(); }
+let persisted = false;
+function persistOnce() { if (persisted) return; persisted = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} }
+
+/* ======================= TOAST ======================= */
+let toastT;
+function toast(msg, action, fn) {
+  const t = $('#toast'), b = $('#toastbtn');
+  $('#toasttxt').textContent = msg;
+  if (action) { b.hidden = false; b.textContent = action; b.onclick = () => { fn(); t.classList.remove('on'); }; } else b.hidden = true;
+  t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), action ? 4500 : 2600);
+}
+
+/* ======================= BÚSQUEDA ======================= */
+/* Ignora acentos, mayúsculas, signos y espacios de más. Números: 6 = 006 = #006 = nº 6.
+   Formas: cada palabra debe coincidir con el inicio de alguna palabra de la entrada,
+   así "charizard mega", "raichu alola", "mega x char" o "alolan raichu" funcionan. */
+const QSYN = {alolan: 'alola', galarian: 'galar', hisuian: 'hisui', paldean: 'paldea', gmax: 'gigamax', gigantamax: 'gigamax', megaevolucion: 'mega', primal: 'primigenio', shiny: '', pokemon: '', n: '', forma: '', form: '', de: '', del: '', la: '', el: ''};
+function parseQuery(raw) {
+  const words = norm(String(raw || '').replace(/[#º°]/g, ' ')).split(' ').filter(Boolean);
+  const nums = [], toks = [];
+  for (let w of words) {
+    if (/^\d{1,4}$/.test(w)) { nums.push(parseInt(w, 10)); continue; }
+    if (w in QSYN) { w = QSYN[w]; if (!w) continue; }
+    toks.push(w);
+  }
+  return {nums, toks, empty: !nums.length && !toks.length};
+}
+function matchQuery(e, Q) {
+  if (Q.empty) return true;
+  if (Q.nums.length && !Q.nums.includes(e.n)) return false;
+  return Q.toks.every(t => e.tk.some(w => w.startsWith(t)));
+}
+/* ======================= DEX ======================= */
+function filtered() {
+  const Q = parseQuery(F.q);
+  return ENTRIES.filter(e => {
+    if (F.gen && e.g !== F.gen) return false;
+    if (!matchQuery(e, Q)) return false;
+    switch (F.st) {
+      case 'miss': return !isOwned(e.k);
+      case 'own': return isOwned(e.k);
+      case 'wish': return isWish(e.k);
+      case 'noart': return !hasIRSIR(e.k);
+    }
+    return true;
+  });
+}
+function stClass(k) { return !isOwned(k) ? 'st-empty' : hasArt(k) ? 'st-art' : 'st-own'; }
+function cellHTML(e, eager) {
+  return `<button class="cell ${stClass(e.k)}" data-k="${esc(e.k)}" aria-label="${esc(e.nm)} ${esc(e.f)} ${pad(e.n)}">`
+    + `<span class="c-top"><span class="c-num num">${pad(e.n)}</span>${isWish(e.k) ? '<span class="c-wish">★</span>' : ''}</span>`
+    + artHTML(e, eager)
+    + `<span class="c-nm">${esc(e.nm)}</span>${e.f ? `<span class="c-fm">${esc(e.f)}</span>` : ''}`
+    + `<span class="c-ty">${e.t.map(t => typeBadge(t)).join('')}</span>`
+    + `<span class="c-loc num">B${e.b} · P${e.p} · S${e.s}</span>`
+    + `<span class="c-pips">${VARS.map(v => `<i${qty(e.k, v.k) ? ` style="background:${v.vc}"` : ''}></i>`).join('')}</span></button>`;
+}
+function renderChips() {
+  const c = {all: ENTRIES.length, miss: 0, own: 0, wish: 0, noart: 0};
+  for (const e of ENTRIES) { const o = isOwned(e.k); o ? c.own++ : c.miss++; if (isWish(e.k)) c.wish++; if (!hasIRSIR(e.k)) c.noart++; }
+  const st = [['all','Todos'],['miss','Me faltan'],['own','Ya los tengo'],['wish','★ Wishlist'],['noart','Sin IR/SIR']];
+  $('#chips').innerHTML = st.map(([k, l]) => `<button class="chip${F.st === k ? ' on' : ''}" data-st="${k}">${l} <span class="ct num">${fmt(c[k])}</span></button>`).join('')
+    + '<span class="sep"></span>'
+    + GENS.map((_, i) => `<button class="chip gen${F.gen === i + 1 ? ' on' : ''}" data-gen="${i + 1}">Gen ${i + 1}</button>`).join('');
+  requestAnimationFrame(chipIndicator);
+}
+function renderHeader() {
+  let own = 0; for (const e of ENTRIES) if (isOwned(e.k)) own++;
+  $('#hdrcount').innerHTML = `<b>${fmt(own)}</b>/${fmt(ENTRIES.length)} · ${pct(own, ENTRIES.length)}%`;
+  const sp = new Set(); for (const e of ENTRIES) if (e.n >= 1 && e.n <= 1025 && isOwned(e.k)) sp.add(e.n);
+  $('#hdrsub').textContent = `Nacional: ${fmt(sp.size)} de 1,025 especies`;
+}
+/* Renderizado por bloques: pinta ~2 pantallas al instante y agrega más antes de que el scroll llegue,
+   así el celular nunca tiene que construir las 1,277 tarjetas de golpe. */
+const CHUNK = 60, PAGE_CHUNK = 6;
+const R = {items: [], pos: 0, mode: 'grid', io: null, per: 9, cols: 3, rows: 3};
+function renderDex() {
+  const list = filtered(), g = $('#grid');
+  $('#viewbtn').innerHTML = icon(settings.view === 'binder' ? 'grid' : 'book', 20);
+  $('#viewbtn').classList.toggle('on', settings.view === 'binder');
+  $('#viewbtn').title = settings.view === 'binder' ? 'Vista cuadrícula' : 'Vista binder';
+  if (R.io) R.io.disconnect();
+  if (!list.length) { g.innerHTML = imgWarnHTML() + `<div class="empty">${icon('scan', 36, 1.6)}<p class="mt-3 font-semibold text-white">Nada por aquí</p><p class="text-[13px] mt-1">Prueba otro filtro o búsqueda.</p></div>`; return; }
+  R.mode = settings.view === 'binder' ? 'binder' : 'grid'; R.pos = 0;
+  if (R.mode === 'grid') {
+    R.items = list;
+    g.innerHTML = imgWarnHTML() + '<div class="dexgrid" id="dg"></div><div class="sentinel" id="sentinel"></div>';
+  } else {
+    R.per = +settings.pocket || 9; R.cols = R.per === 4 ? 2 : R.per === 9 ? 3 : 4; R.rows = Math.ceil(R.per / R.cols);
+    const pages = new Map();
+    for (const e of list) { const key = e.b + '-' + e.p; if (!pages.has(key)) pages.set(key, []); pages.get(key).push(e); }
+    R.items = [...pages];
+    g.innerHTML = imgWarnHTML() + '<div id="dg"></div><div class="sentinel" id="sentinel"></div>';
+  }
+  appendChunk(true);
+  R.io = new IntersectionObserver(ents => { if (ents.some(x => x.isIntersecting)) fillUntilSafe(); }, {rootMargin: '0px 0px 1800px 0px'});
+  R.io.observe($('#sentinel'));
+}
+function pageHTML([key, es]) {
+  const [b, p] = key.split('-'), {per, cols, rows} = R;
+  const own = es.filter(e => isOwned(e.k)).length, used = new Set(es.map(e => e.s));
+  let cells = es.map(e => { const s = Math.min(e.s, per) - 1; return cellHTML(e).replace('<button class="cell', `<button style="grid-row:${Math.floor(s / cols) + 1};grid-column:${s % cols + 1}" class="cell`); }).join('');
+  for (let s = 1; s <= per; s++) if (!used.has(s)) cells += `<div class="slot-empty" style="grid-row:${Math.floor((s - 1) / cols) + 1};grid-column:${(s - 1) % cols + 1}"></div>`;
+  return `<section class="page"><h3><span>Binder <b>${b}</b> · Página <b>${p}</b></span><span class="num">${own}/${es.length}</span></h3><div class="pgrid" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},auto)">${cells}</div></section>`;
+}
+function appendChunk(first) {
+  const dg = $('#dg'); if (!dg || R.pos >= R.items.length) return false;
+  const n = R.mode === 'grid' ? (first ? CHUNK : CHUNK) : PAGE_CHUNK;
+  const slice = R.items.slice(R.pos, R.pos + n);
+  dg.insertAdjacentHTML('beforeend', R.mode === 'grid' ? slice.map((e, i) => cellHTML(e, first && i < 12)).join('') : slice.map(pageHTML).join(''));
+  R.pos += slice.length;
+  if (R.pos >= R.items.length) { const s = $('#sentinel'); if (s && R.io) R.io.unobserve(s); }
+  return true;
+}
+function fillUntilSafe() {
+  let guard = 0;
+  const step = () => {
+    const s = $('#sentinel'); if (!s || R.pos >= R.items.length) return;
+    if (s.getBoundingClientRect().top < innerHeight + 1800 && guard++ < 4) { appendChunk(); requestAnimationFrame(step); }
+  };
+  step();
+}
+/* aviso si la red (o la vista previa del chat) bloquea las imágenes de PokéAPI */
+const IMG = {ok: 0, fail: 0, warned: false, hidden: false};
+function imgWarnHTML() {
+  if (!IMG.warned || IMG.hidden) return '';
+  return `<div class="imgwarn" id="imgwarn"><b>No están cargando las imágenes.</b> Tu conexión o la vista previa donde abriste el archivo está bloqueando <b>raw.githubusercontent.com</b> (PokéAPI). Ábrela desde tu sitio en Cloudflare Pages o en Chrome/Safari con internet; mientras tanto verás el número y las iniciales.<br><button data-act="imgretry">Reintentar</button> <button data-act="imgclose">Ocultar</button></div>`;
+}
+function checkImgHealth() {
+  if (IMG.warned || IMG.ok > 0 || IMG.fail < 6) return;
+  IMG.warned = true;
+  if (document.body.dataset.tab === 'dex' && !$('#imgwarn')) $('#grid').insertAdjacentHTML('afterbegin', imgWarnHTML());
+}
+function refreshAll() { renderChips(); renderHeader(); renderDex(); }
+function changed(k) {
+  const e = BYKEY.get(k);
+  if (e) for (const el of $$(`.cell[data-k="${CSS.escape(k)}"]`)) {
+    const tmp = document.createElement('div'); tmp.innerHTML = cellHTML(e);
+    const n = tmp.firstElementChild; n.setAttribute('style', el.getAttribute('style') || ''); if (!n.getAttribute('style')) n.removeAttribute('style');
+    el.replaceWith(n);
+  }
+  renderHeader(); renderChipsSoon();
+  if (curRes && curRes.k === k) renderResult();
+  if (document.body.dataset.tab === 'scan') renderSearch();
+}
+const renderChipsSoon = debounce(renderChips, 250);
+
+/* ======================= BOTTOM SHEET ======================= */
+let cur = null, shiny = false;
+function openSheet(k) {
+  cur = k; shiny = false; renderSheet();
+  $('#sheet').classList.add('on'); $('#backdrop').classList.add('on');
+  $('#sheetbody').scrollTop = 0;
+  if (!(history.state && history.state.sheet)) history.pushState({sheet: 1}, '');
+}
+function closeSheet(fromPop) {
+  if (!$('#sheet').classList.contains('on')) return;
+  $('#sheet').classList.remove('on'); $('#backdrop').classList.remove('on');
+  $('#sheet').style.transform = ''; cur = null;
+  if (document.activeElement) document.activeElement.blur();
+  if (!fromPop && history.state && history.state.sheet) history.back();
+}
+addEventListener('popstate', () => closeSheet(true));
+function renderSheet() {
+  const e = BYKEY.get(cur); if (!e) return;
+  const r = rec(cur) || {}, w = isWish(cur);
+  $('#sheetbody').innerHTML = `
+  <div class="sh-head" id="shhead">
+    <button class="sh-img" data-act="shiny" aria-label="Ver shiny">${pic(e, 112, {shiny})}<span class="shiny">${shiny ? '✦ shiny' : ''}</span></button>
+    <div class="min-w-0 flex-1">
+      <div class="text-[13px] font-bold text-slate-400 num">${pad(e.n)} · Gen ${e.g}</div>
+      <h2 class="text-[23px] font-extrabold leading-tight tracking-tight">${esc(e.nm)}</h2>
+      ${e.f ? `<div class="text-[13px] font-semibold" style="color:var(--gold)">${esc(e.f)}</div>` : ''}
+      <div class="flex gap-1.5 flex-wrap mt-2">${e.t.map(t => typeBadge(t, 1)).join('')}</div>
+    </div>
+    <button class="iconbtn" data-act="close" aria-label="Cerrar" style="align-self:flex-start;border-radius:50%;width:36px;height:36px">${icon('x', 18)}</button>
+  </div>
+  <div class="flex items-center gap-2 flex-wrap">
+    <button class="loc num" data-act="loc">${icon('pin', 15)} ${locTxt(e)}${e.auto ? ' <span style="opacity:.6;font-weight:500">(auto)</span>' : ''} ${icon('edit', 13)}</button>
+    <button class="loc" data-act="wish" style="${w ? 'background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.45);color:#FDE68A' : 'background:var(--card);border-color:var(--line);color:var(--mut)'}">${w ? '★ En wishlist' : '☆ Wishlist'}</button>
+  </div>
+  <div id="locedit" hidden class="card mt-3" style="padding:12px">
+    <div class="grid grid-cols-3 gap-2">
+      <label><span class="text-[11px] text-slate-400">Binder</span><input class="field num" id="lb" type="number" min="1" inputmode="numeric" value="${e.b}"></label>
+      <label><span class="text-[11px] text-slate-400">Página</span><input class="field num" id="lp" type="number" min="1" inputmode="numeric" value="${e.p}"></label>
+      <label><span class="text-[11px] text-slate-400">Slot</span><input class="field num" id="ls" type="number" min="1" inputmode="numeric" value="${e.s}"></label>
+    </div>
+    <button class="btn sm pri mt-3 w-full" data-act="locsave">Guardar ubicación</button>
+  </div>
+  <p class="sec">¿Qué variante tengo?</p>
+  ${VARS.map(v => { const q = qty(cur, v.k), s = (r.v && r.v[v.k] && r.v[v.k].s) || ''; return `
+  <div class="vrow${q ? ' on' : ''}" style="--vc:${v.vc}">
+    <button class="vtap" data-act="tog" data-v="${v.k}"><span class="vchk">${icon('check', 16, 3.2)}</span><span class="vtxt"><b>${v.l}</b><small>${v.s}</small></span></button>
+    <div class="vqty"><button data-act="dec" data-v="${v.k}" aria-label="Menos">−</button><span class="num">${q}</span><button data-act="inc" data-v="${v.k}" aria-label="Más">+</button></div>
+    <input class="vset" data-v="${v.k}" value="${esc(s)}" placeholder="Expansión (ej. 151, Obsidian Flames)" enterkeyhint="done">
+  </div>`; }).join('')}
+  <p class="sec">Notas</p>
+  <textarea class="note" id="note" placeholder="Ej. Me falta en español, idioma JP, comprada en card show…">${esc(r.note || '')}</textarea>
+  <div class="qchips">${NOTE_CHIPS.map(c => `<button data-act="chip" data-c="${esc(c)}">+ ${esc(c)}</button>`).join('')}</div>
+  <div class="row mt-4"><span><b class="block text-[14.5px]">Wishlist / Buscando</b><small class="text-slate-400 text-[12px]">Aparece en el filtro ★ Wishlist</small></span><button class="switch${w ? ' on' : ''}" data-act="wish" aria-label="Wishlist"></button></div>
+  <div class="h-2"></div>`;
+}
+$('#sheetbody').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || !cur) return;
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'tog') { const q = qty(cur, v); setQty(cur, v, q ? 0 : 1); if (!q && navigator.vibrate) navigator.vibrate(12); renderSheet(); }
+  else if (a === 'inc') { setQty(cur, v, qty(cur, v) + 1); renderSheet(); }
+  else if (a === 'dec') { setQty(cur, v, qty(cur, v) - 1); renderSheet(); }
+  else if (a === 'wish') { setField(cur, 'w', isWish(cur) ? 0 : 1); renderSheet(); }
+  else if (a === 'close') closeSheet();
+  else if (a === 'shiny') { shiny = !shiny; renderSheet(); }
+  else if (a === 'chip') { const n = $('#note'); n.value = (n.value.trim() ? n.value.trim() + ' · ' : '') + b.dataset.c; setField(cur, 'note', n.value); }
+  else if (a === 'loc') { const le = $('#locedit'); le.hidden = !le.hidden; }
+  else if (a === 'locsave') saveLoc();
+});
+$('#sheetbody').addEventListener('input', ev => {
+  if (!cur) return;
+  if (ev.target.id === 'note') noteSave(cur, ev.target.value);
+  else if (ev.target.classList.contains('vset')) setSet(cur, ev.target.dataset.v, ev.target.value.trim());
+});
+const noteSave = debounce((k, v) => setField(k, 'note', v.trim()), 300);
+function saveLoc() {
+  const e = BYKEY.get(cur), b = parseInt($('#lb').value), p = parseInt($('#lp').value), s = parseInt($('#ls').value);
+  if (!(b > 0 && p > 0 && s > 0)) return toast('Escribe números válidos');
+  if (!customList) customList = ENTRIES.map(x => ({k: x.k, n: x.n, nm: x.nm, f: x.f, sid: x.sid, t: x.t, b: x.auto ? 0 : x.b, p: x.auto ? 0 : x.p, s: x.auto ? 0 : x.s}));
+  const c = customList.find(x => x.k === e.k); if (c) { c.b = b; c.p = p; c.s = s; }
+  LS.set('pbd.list', customList); buildEntries(); renderSheet(); renderDex(); renderListInfo(); toast('Ubicación guardada');
+}
+/* arrastrar para cerrar */
+(() => {
+  let y0 = null, dy = 0; const sh = $('#sheet');
+  const start = ev => { if (ev.target.closest('button,input,textarea')) return; y0 = (ev.touches ? ev.touches[0] : ev).clientY; dy = 0; sh.style.transition = 'none'; };
+  const move = ev => { if (y0 == null) return; dy = Math.max(0, (ev.touches ? ev.touches[0] : ev).clientY - y0); sh.style.transform = `translateY(${dy}px)`; };
+  const end = () => { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 110) closeSheet(); y0 = null; };
+  for (const el of [$('#grab'), sh]) { el.addEventListener('touchstart', ev => { if (el === sh && !ev.target.closest('#shhead')) return; start(ev); }, {passive: true}); }
+  $('#grab').addEventListener('mousedown', start);
+  addEventListener('touchmove', move, {passive: true}); addEventListener('mousemove', move);
+  addEventListener('touchend', end); addEventListener('mouseup', end);
+})();
+$('#backdrop').addEventListener('click', () => closeSheet());
+
+/* ======================= ESCÁNER ======================= */
+const SC = {stream: null, track: null, torch: false, busy: false, worker: null, wp: null};
+let curRes = null;
+function camMsg(t) { $('#camtxt').textContent = t; }
+async function startCam() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    camMsg(location.protocol === 'https:' || location.hostname === 'localhost' ? 'Tu navegador no permite usar la cámara aquí. Usa "Foto" o la búsqueda.' : 'La cámara necesita HTTPS. En Cloudflare Pages o GitHub Pages ya funciona; aquí usa "Foto".');
+    return false;
+  }
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1440}}});
+    SC.stream = s; SC.track = s.getVideoTracks()[0];
+    const v = $('#video'); v.srcObject = s; await v.play().catch(() => {});
+    $('#stage').classList.add('live'); LS.set('pbd.cam', 1);
+    try { await SC.track.applyConstraints({advanced: [{focusMode: 'continuous'}]}); } catch (e) {}
+    torchCheck(); setTimeout(torchCheck, 800);
+    warmOCR();
+    return true;
+  } catch (err) {
+    camMsg(err && err.name === 'NotAllowedError' ? 'Permiso de cámara denegado. Actívalo en los ajustes del navegador o usa "Foto".' : 'No pude abrir la cámara (' + (err && err.name || 'error') + '). Usa "Foto" o la búsqueda.');
+    return false;
+  }
+}
+function stopCam() {
+  if (SC.stream) SC.stream.getTracks().forEach(t => t.stop());
+  SC.stream = null; SC.track = null; SC.torch = false; $('#video').srcObject = null;
+  $('#stage').classList.remove('live'); torchUI();
+}
+/* Linterna: usa la propiedad "torch" de la cámara cuando el teléfono la ofrece (Chrome en Android).
+   Safari en iPhone todavía no permite encender el flash desde una página web. */
+function torchCheck() {
+  let caps = {}; try { caps = SC.track && SC.track.getCapabilities ? SC.track.getCapabilities() : {}; } catch (e) {}
+  SC.torchOK = !!caps.torch; torchUI();
+}
+function torchUI() {
+  const b = $('#torchbtn'), on = !!(SC.stream && SC.torch);
+  b.classList.toggle('on', on); b.classList.toggle('off', !SC.torchOK || !SC.stream);
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $('#torchlbl').textContent = on ? 'Encendida' : 'Linterna';
+}
+async function toggleTorch() {
+  if (!SC.stream) { toast('Primero activa la cámara'); return; }
+  if (!SC.torchOK) { torchCheck(); if (!SC.torchOK) { toast(/iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Safari en iPhone no deja usar el flash desde la web; usa la linterna del Centro de control' : 'Tu cámara no permite linterna desde el navegador'); return; } }
+  const want = !SC.torch;
+  try { await SC.track.applyConstraints({advanced: [{torch: want}]}); SC.torch = want; }
+  catch (e) { try { await SC.track.applyConstraints({torch: want}); SC.torch = want; } catch (e2) { toast('No se pudo encender la linterna'); } }
+  torchUI(); if (navigator.vibrate) navigator.vibrate(10);
+}
+function loadScript(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => ko(new Error('No se pudo cargar ' + src)); document.head.appendChild(s); }); }
+function getWorker(onProg) {
+  if (SC.worker) return Promise.resolve(SC.worker);
+  if (SC.wp) return SC.wp;
+  SC.wp = (async () => {
+    if (!window.Tesseract) await loadScript(TESS.script);
+    const w = await Tesseract.createWorker('eng', 1, {
+      workerPath: TESS.workerPath, corePath: TESS.corePath, langPath: TESS.langPath,
+      logger: m => { if (onProg && m && typeof m.progress === 'number') onProg(m.status, m.progress); }
+    });
+    await w.setParameters({tessedit_pageseg_mode: '6', preserve_interword_spaces: '1', tessedit_char_blacklist: '|[]{}<>\\_~^`'});
+    SC.worker = w; LS.set('pbd.ocr', 1); return w;
+  })();
+  SC.wp.catch(() => { SC.wp = null; });
+  return SC.wp;
+}
+function warmOCR() { if (!SC.worker && !SC.wp) getWorker().catch(() => {}); }
+function setStatus(h) { $('#scanstatus').innerHTML = h; }
+
+async function capture() {
+  if (SC.busy) return;
+  if (!SC.stream) { await startCam(); return; }
+  const v = $('#video'), vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw) return toast('La cámara aún no está lista');
+  const box = $('#stage').getBoundingClientRect(), fr = $('.frame').getBoundingClientRect();
+  const sc = Math.max(box.width / vw, box.height / vh), ox = (box.width - vw * sc) / 2, oy = (box.height - vh * sc) / 2;
+  const cx = (fr.left - box.left - ox) / sc, cy = (fr.top - box.top - oy) / sc, cw = fr.width / sc, ch = fr.height / sc;
+  const card = document.createElement('canvas'); card.width = Math.round(cw); card.height = Math.round(ch);
+  card.getContext('2d').drawImage(v, cx, cy, cw, ch, 0, 0, card.width, card.height);
+  const fz = $('#freeze'); fz.width = vw; fz.height = vh; fz.getContext('2d').drawImage(v, 0, 0);
+  $('#stage').classList.add('frozen');
+  if (navigator.vibrate) navigator.vibrate(18);
+  await processCard(card);
+  $('#stage').classList.remove('frozen');
+}
+/* Recorta solo la franja del nombre y la convierte a blanco y negro de alto contraste.
+   t.y0/t.y1 = porcentaje del alto de la carta; t.bw = binariza con umbral automático (Otsu). */
+function band(card, t) {
+  const sx = Math.round(card.width * t.x0), sy = Math.round(card.height * t.y0), sw = Math.round(card.width * (t.x1 - t.x0)), sh = Math.round(card.height * (t.y1 - t.y0));
+  const k = Math.min(3, Math.max(.5, 1000 / sw));
+  const c = document.createElement('canvas'); c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+  const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high';
+  x.drawImage(card, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data, hist = new Uint32Array(256);
+  for (let i = 0; i < p.length; i += 4) { const g = (p[i] * 299 + p[i + 1] * 587 + p[i + 2] * 114) / 1000 | 0; p[i] = g; hist[g]++; }
+  const tot = p.length / 4; let lo = 0, hi = 255, acc = 0;
+  for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc > tot * .02) { lo = i; break; } }
+  acc = 0; for (let i = 255; i >= 0; i--) { acc += hist[i]; if (acc > tot * .02) { hi = i; break; } }
+  const rng = Math.max(1, hi - lo);
+  const h2 = new Uint32Array(256);
+  for (let i = 0; i < p.length; i += 4) { let g = (p[i] - lo) * 255 / rng; g = g < 0 ? 0 : g > 255 ? 255 : g | 0; p[i] = g; h2[g]++; }
+  if (t.bw) {
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * h2[i];
+    let sB = 0, wB = 0, best = 0, th = 128;
+    for (let i = 0; i < 256; i++) { wB += h2[i]; if (!wB) continue; const wF = tot - wB; if (!wF) break; sB += i * h2[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = i; } }
+    let dark = 0; for (let i = 0; i < p.length; i += 4) { const b = p[i] > th ? 255 : 0; p[i] = b; if (!b) dark++; }
+    const inv = dark > tot * .5; /* texto claro sobre fondo oscuro (full art, micas): se invierte */
+    for (let i = 0; i < p.length; i += 4) { const b = inv ? 255 - p[i] : p[i]; p[i] = p[i + 1] = p[i + 2] = b; }
+  } else {
+    for (let i = 0; i < p.length; i += 4) { p[i + 1] = p[i + 2] = p[i]; }
+  }
+  x.putImageData(d, 0, 0);
+  return c;
+}
+function showBand(c) {
+  const pv = $('#bandprev'); pv.width = c.width; pv.height = c.height; pv.getContext('2d').drawImage(c, 0, 0);
+  $('#bandwrap').hidden = false;
+}
+async function processCard(card) {
+  SC.busy = true; $('#stage').classList.add('busy');
+  setStatus('<span class="spin"></span> Leyendo carta…');
+  try {
+    const w = await getWorker((s, p) => { if (/load|init/i.test(s)) setStatus(`<span class="spin"></span> Preparando lector (solo la primera vez)… ${Math.round(p * 100)}%`); });
+    setStatus('<span class="spin"></span> Leyendo el nombre…');
+    /* Solo se manda al OCR la franja superior de la carta (nunca la foto completa):
+       1) del 3% al 20% del alto, en blanco y negro de alto contraste (el nombre empieza ~3%)
+       2) del 5% al 20% en blanco y negro, por si la carta quedó un poco alta en el marco
+       3) del 3% al 20% en grises, por si el umbral borró letras con reflejo fuerte */
+    const tries = [
+      {x0: .03, x1: .97, y0: .03, y1: .20, bw: 1},
+      {x0: .03, x1: .97, y0: .05, y1: .20, bw: 1},
+      {x0: .03, x1: .97, y0: .03, y1: .20}
+    ];
+    let best = null, bestTxt = '', bestStrip = null, firstTxt = '', firstStrip = null;
+    for (const t of tries) {
+      const strip = band(card, t);
+      const {data} = await w.recognize(strip);
+      const txt = (data.text || '').replace(/\s+/g, ' ').trim();
+      if (!firstStrip) { firstStrip = strip; firstTxt = txt; }
+      const m = matchText(txt);
+      if (m.list.length && (!best || m.list[0].score > best.list[0].score)) { best = m; bestTxt = txt; bestStrip = strip; }
+      if (best && best.list[0].score >= .86) break;
+    }
+    showBand(bestStrip || firstStrip);
+    showMatch(best, best ? bestTxt : firstTxt);
+  } catch (err) {
+    console.error(err);
+    setStatus('No se pudo cargar el lector OCR. Revisa tu conexión la primera vez o usa la búsqueda.');
+  } finally { SC.busy = false; $('#stage').classList.remove('busy'); }
+}
+const STOP = new Set('basic basico basica stage fase etapa hp ps ex gx v vmax vstar vunion lv lvx level nivel radiant brillante tera teracristal evolves evoluciona evolucion from de del la el team rocket rockets pokemon trainer entrenador item tool put on top and con prism star break legend delta species dark light shining ancient future antiguo futuro ability habilidad attack ataque weakness debilidad resistance resistencia retreat retirada illus'.split(' '));
+const REGIONS = {alolan:'alola',alola:'alola',galarian:'galar',galar:'galar',hisuian:'hisui',hisui:'hisui',paldean:'paldea',paldea:'paldea'};
+function matchText(text) {
+  const raw = String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’`]/g, "'");
+  const words = raw.split(/[^A-Za-z'.♀♂-]+/).map(w => w.toLowerCase().replace(/[^a-z♀♂]/g, '')).filter(Boolean);
+  const flags = {region: null, mega: false, gmax: false, x: false, xy: null};
+  const toks = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (REGIONS[w]) { flags.region = REGIONS[w]; continue; }
+    if (w === 'mega') { flags.mega = true; continue; }
+    if (w === 'gigantamax') { flags.gmax = true; continue; }
+    if (/^(ex|gx|v|vmax|vstar)$/.test(w)) flags.x = true;
+    if ((w === 'x' || w === 'y') && flags.mega) flags.xy = w;
+    if (w === 'from' || w === 'evolves' || w === 'evoluciona') { while (i + 1 < words.length && /^(from|de|del)$/.test(words[i + 1])) i++; i++; continue; }
+    toks.push(w);
+  }
+  const cands = new Set();
+  toks.forEach((w, i) => {
+    if (w.length >= 3 && !STOP.has(w)) cands.add(w);
+    if (i + 1 < toks.length && !STOP.has(w) && !STOP.has(toks[i + 1])) cands.add(w + toks[i + 1]);
+  });
+  const scores = new Map();
+  for (const c of cands) {
+    for (const sp of SPECIES) {
+      if (!sp) continue;
+      const k = sp.key; if (Math.abs(k.length - c.length) > Math.max(3, k.length * .5) && !c.startsWith(k)) continue;
+      let s = 1 - lev(c, k) / Math.max(c.length, k.length);
+      if (k.length >= 4 && c.startsWith(k)) s = Math.max(s, .9 - (c.length - k.length) * .01);
+      if (k.length <= 3) s -= .08;
+      if (s > (scores.get(sp.n) || 0)) scores.set(sp.n, s);
+    }
+  }
+  const list = [...scores].map(([n, score]) => ({n, score})).filter(x => x.score >= .58).sort((a, b) => b.score - a.score).slice(0, 6);
+  if (list.length && list[0].score < .66) return {list: [], flags};
+  return {list, flags};
+}
+function resolveEntry(n, flags) {
+  const es = BYNUM.get(n); if (!es || !es.length) return null;
+  const has = (e, s) => (' ' + norm(e.f + ' ' + ((BYID.get(e.sid) || [])[5] || '').replace(/-/g, ' ')) + ' ').includes(' ' + s);
+  if (flags.region) { const f = es.find(e => has(e, flags.region)); if (f) return f; }
+  if (flags.mega) { const f = (flags.xy && es.find(e => has(e, 'mega ' + flags.xy))) || es.find(e => has(e, 'mega')); if (f) return f; }
+  if (flags.gmax) { const f = es.find(e => has(e, 'gigamax') || has(e, 'gmax')); if (f) return f; }
+  return es.find(e => !e.f) || es[0];
+}
+function showMatch(m, read) {
+  if (!m || !m.list.length) {
+    setStatus(read ? `No reconocí el nombre (leí: “${esc(read.slice(0, 40))}”). Acerca la carta o usa la búsqueda.` : 'No pude leer texto. Mejora la luz, evita reflejos y llena el marco con la carta.');
+    if (navigator.vibrate) navigator.vibrate([30, 60, 30]);
+    return;
+  }
+  const e = resolveEntry(m.list[0].n, m.flags);
+  if (!e) { setStatus('Ese Pokémon no está en tu lista.'); return; }
+  curRes = {k: e.k, alts: m.list.slice(1).map(x => x.n), hint: m.flags.x ? 'x' : null, read};
+  setStatus(read ? `Leí: “${esc(read.slice(0, 48))}”` : '');
+  renderResult(); $('#result').classList.add('on'); document.body.classList.add('res-on');
+  if (navigator.vibrate) navigator.vibrate(isOwned(e.k) ? [20] : [20, 40, 20]);
+}
+function showResultFor(k) { curRes = {k, alts: [], hint: null}; renderResult(); $('#result').classList.add('on'); document.body.classList.add('res-on'); }
+function hideResult() { $('#result').classList.remove('on'); document.body.classList.remove('res-on'); curRes = null; }
+function renderResult() {
+  if (!curRes) return;
+  const e = BYKEY.get(curRes.k); if (!e) return hideResult();
+  const own = ownedVars(e.k), w = isWish(e.k), el = $('#result');
+  el.classList.toggle('have', !!own.length); el.classList.toggle('miss', !own.length);
+  const forms = (BYNUM.get(e.n) || []).filter(x => x.k !== e.k);
+  const alts = curRes.alts.map(n => resolveEntry(n, {})).filter(Boolean);
+  el.innerHTML = `
+  <div class="flex items-start gap-3">
+    ${pic(e, 84, {style: own.length ? '' : 'filter:grayscale(1);opacity:.65'})}
+    <div class="min-w-0 flex-1">
+      ${own.length ? `<span class="verdict have">${icon('check', 15, 3)} ¡YA LA TIENES!</span>` : `<span class="verdict ${w ? 'wish' : 'miss'}">${w ? '★ TE FALTA · EN WISHLIST' : '✕ TE FALTA'}</span>`}
+      <div class="mt-1.5 text-[19px] font-extrabold leading-tight truncate">${esc(e.nm)} <span class="text-slate-400 text-[14px] font-bold num">${pad(e.n)}</span></div>
+      ${e.f ? `<div class="text-[12.5px] font-semibold" style="color:var(--gold)">${esc(e.f)}</div>` : ''}
+      <div class="text-[12px] text-slate-400 mt-0.5 num">${locTxt(e)}</div>
+    </div>
+    <button class="iconbtn" data-act="rclose" aria-label="Cerrar" style="width:34px;height:34px;border-radius:50%">${icon('x', 16)}</button>
+  </div>
+  ${own.length ? `<div class="flex gap-1.5 flex-wrap mt-2.5">${own.map(v => `<span class="tag" style="background:color-mix(in srgb,${v.vc} 20%,transparent);color:${v.vc}">${v.c}${qty(e.k, v.k) > 1 ? ' ×' + qty(e.k, v.k) : ''}</span>`).join('')}</div>` : ''}
+  <p class="text-[12px] text-slate-400 mt-3 font-semibold">${own.length ? 'Agregar otra variante (1 toque):' : 'Marcar como adquirida (1 toque):'}</p>
+  <div class="vgrid">${VARS.map(v => { const q = qty(e.k, v.k); return `<button class="vbtn${q ? ' on' : ''}${curRes.hint === v.k ? ' hint' : ''}" style="--vc:${v.vc}" data-act="radd" data-v="${v.k}">${q ? `<em>${q}</em>` : ''}+ ${v.c}</button>`; }).join('')}
+    <button class="vbtn" data-act="ropen" style="--vc:#fff">Ver ficha</button></div>
+  ${forms.length ? `<p class="text-[12px] text-slate-400 mt-3 font-semibold">Otras formas:</p><div class="alts">${forms.map(x => `<button data-act="rpick" data-k="${esc(x.k)}">${pic(x, 28)}${esc(x.f || x.nm)}</button>`).join('')}</div>` : ''}
+  ${alts.length ? `<p class="text-[12px] text-slate-400 mt-3 font-semibold">¿No es? Quizá:</p><div class="alts">${alts.map(x => `<button data-act="rpick" data-k="${esc(x.k)}">${pic(x, 28)}${esc(x.nm)}</button>`).join('')}</div>` : ''}`;
+}
+$('#result').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b || !curRes) return;
+  const a = b.dataset.act, k = curRes.k;
+  if (a === 'rclose') hideResult();
+  else if (a === 'ropen') openSheet(k);
+  else if (a === 'rpick') { curRes.k = b.dataset.k; renderResult(); }
+  else if (a === 'radd') {
+    const v = b.dataset.v, before = qty(k, v); setQty(k, v, before + 1);
+    if (navigator.vibrate) navigator.vibrate(15);
+    toast(`${BYKEY.get(k).nm} · ${VMAP[v].c} ${before ? '×' + (before + 1) : 'agregada'}`, 'Deshacer', () => setQty(k, v, before));
+  }
+});
+function renderSearch() {
+  const raw = $('#sq').value.trim(), box = $('#slist');
+  if (!raw) { box.innerHTML = ''; return; }
+  const Q = parseQuery(raw);
+  let res = ENTRIES.filter(e => matchQuery(e, Q));
+  if (!res.length && Q.nums.length === 1 && !Q.toks.length) res = ENTRIES.filter(e => String(e.n).startsWith(String(Q.nums[0])));
+  res = res.slice(0, 30);
+  box.innerHTML = res.length ? res.map(e => { const o = isOwned(e.k); return `
+    <div class="lrow ${o ? '' : 'st-empty'}" data-k="${esc(e.k)}">
+      ${pic(e, 52, {lazy: 1, style: o ? '' : 'filter:grayscale(1);opacity:.65'})}
+      <button class="mid text-left" data-act="sopen"><b>${esc(e.nm)}${e.f ? ` <span style="color:var(--gold);font-weight:600;font-size:12.5px">· ${esc(e.f)}</span>` : ''}</b><small class="num">${pad(e.n)} · ${locTxt(e)}</small></button>
+      <span class="tag ${o ? 'have' : 'miss'}">${o ? ownedVars(e.k).map(v => v.c).join(' · ') : 'FALTA'}</span>
+      <button class="btn sm" data-act="squick" aria-label="Ver estado">${icon('zap', 15)}</button>
+    </div>`; }).join('') : '<p class="text-center text-slate-400 py-6 text-[14px]">Sin resultados</p>';
+}
+$('#slist').addEventListener('click', ev => {
+  const row = ev.target.closest('.lrow'); if (!row) return;
+  const b = ev.target.closest('[data-act]');
+  if (b && b.dataset.act === 'squick') showResultFor(row.dataset.k); else openSheet(row.dataset.k);
+});
+$('#sq').addEventListener('input', debounce(renderSearch, 80));
+$('#camstart').addEventListener('click', startCam);
+$('#shutter').addEventListener('click', capture);
+$('#torchbtn').addEventListener('click', toggleTorch);
+$('#photobtn').addEventListener('click', () => $('#photoin').click());
+$('#photoin').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  try { await img.decode(); } catch (e) { return toast('No pude abrir esa imagen'); }
+  const c = document.createElement('canvas'); const k = Math.min(1, 2200 / Math.max(img.naturalWidth, img.naturalHeight));
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+  processCard(c);
+});
+
+/* ======================= STATS ======================= */
+function renderStats() {
+  const tot = ENTRIES.length; let own = 0, wish = 0;
+  const sp = new Set(), gen = GENS.map(() => [0, 0]), vc = Object.fromEntries(VARS.map(v => [v.k, [0, 0]]));
+  for (const e of ENTRIES) {
+    const o = isOwned(e.k); if (o) own++; if (isWish(e.k)) wish++;
+    gen[e.g - 1][1]++; if (o) gen[e.g - 1][0]++;
+    if (o && e.n >= 1 && e.n <= 1025) sp.add(e.n);
+    for (const v of VARS) { const q = qty(e.k, v.k); if (q) { vc[v.k][0]++; vc[v.k][1] += q; } }
+  }
+  const cards = VARS.reduce((a, v) => a + vc[v.k][1], 0), art = VARS.filter(v => v.art).reduce((a, v) => a + vc[v.k][1], 0);
+  const maxV = Math.max(1, ...VARS.map(v => vc[v.k][1])), P = pct(own, tot), R = 52, C = 2 * Math.PI * R;
+  $('#v-stats').innerHTML = `
+  <div class="card flex items-center gap-5">
+    <svg width="128" height="128" viewBox="0 0 128 128" class="flex-none" aria-hidden="true">
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EF4444"/><stop offset="1" stop-color="#F59E0B"/></linearGradient></defs>
+      <circle cx="64" cy="64" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="12"/>
+      <circle cx="64" cy="64" r="${R}" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - P / 100)}" transform="rotate(-90 64 64)"/>
+      <text x="64" y="62" text-anchor="middle" fill="#fff" font-size="24" font-weight="800">${P}%</text>
+      <text x="64" y="82" text-anchor="middle" fill="#8A94A8" font-size="11" font-weight="600">COMPLETO</text>
+    </svg>
+    <div class="min-w-0">
+      <p class="text-[12px] font-bold tracking-wider text-slate-400 uppercase">Mi binder</p>
+      <p class="text-[26px] font-extrabold num leading-tight">${fmt(own)}<span class="text-slate-500 text-[17px]"> / ${fmt(tot)}</span></p>
+      <p class="text-[13px] text-slate-400 mt-1">Te faltan <b class="text-white">${fmt(tot - own)}</b> espacios</p>
+    </div>
+  </div>
+  <div class="card mt-3">
+    <div class="flex justify-between items-baseline"><b class="text-[15px]">Pokédex Nacional</b><span class="num text-[13px] text-slate-400"><b class="text-white">${fmt(sp.size)}</b> / 1,025 · ${pct(sp.size, 1025)}%</span></div>
+    <div class="bar blue mt-2.5"><i style="width:${pct(sp.size, 1025)}%"></i></div>
+    <p class="text-[12px] text-slate-500 mt-2">Especies distintas con al menos una carta (sin contar formas).</p>
+  </div>
+  <div class="grid grid-cols-3 gap-2.5 mt-3">
+    <div class="kpi"><b class="num">${fmt(cards)}</b><small>Cartas registradas</small></div>
+    <div class="kpi"><b class="num" style="color:var(--gold)">${fmt(art)}</b><small>IR · SIR · Full Art</small></div>
+    <div class="kpi"><b class="num" style="color:var(--amber)">${fmt(wish)}</b><small>En wishlist</small></div>
+  </div>
+  <p class="sec">Por tipo de carta</p>
+  <div class="card">
+    ${VARS.map(v => `<div class="mb-3 last:mb-0"><div class="flex justify-between text-[13.5px]"><span class="font-semibold"><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${v.vc};margin-right:7px"></i>${v.l}</span><span class="num text-slate-400"><b class="text-white">${fmt(vc[v.k][1])}</b> ${vc[v.k][1] === 1 ? 'carta' : 'cartas'}</span></div><div class="bar mt-1.5"><i style="width:${vc[v.k][1] / maxV * 100}%;background:${v.vc}"></i></div></div>`).join('')}
+    <div class="flex gap-2 mt-4 text-[13px]"><span class="pill">Normal/Holo/EX: <b class="num">${fmt(cards - art)}</b></span><span class="pill">IR/SIR/Full Art: <b class="num">${fmt(art)}</b></span></div>
+  </div>
+  <p class="sec">Por generación</p>
+  <div class="card">
+    ${gen.map(([o, t], i) => t ? `<button class="w-full text-left mb-3 last:mb-0" data-gen="${i + 1}"><div class="flex justify-between text-[13.5px]"><span class="font-semibold">Gen ${i + 1} <span class="text-slate-500 font-normal">#${String(i ? GENS[i - 1] + 1 : 1).padStart(3, '0')}–#${String(GENS[i]).padStart(3, '0')}</span></span><span class="num text-slate-400"><b class="text-white">${o}</b>/${t} · ${pct(o, t)}%</span></div><div class="bar mt-1.5"><i style="width:${pct(o, t)}%"></i></div></button>` : '').join('')}
+  </div>`;
+}
+$('#v-stats').addEventListener('click', ev => { const b = ev.target.closest('[data-gen]'); if (!b) return; F.gen = +b.dataset.gen; F.st = 'miss'; setTab('dex'); refreshAll(); scrollTo(0, 0); toast(`Gen ${F.gen}: lo que te falta`); });
+
+/* ======================= CSV / IMPORT / EXPORT ======================= */
+function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/)[0] || '';
+  const cnt = ch => (first.match(new RegExp('\\' + ch, 'g')) || []).length;
+  const d = [['\t', cnt('\t')], [';', cnt(';')], [',', cnt(',')]].sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => String(x).trim() !== ''));
+}
+const csvCell = v => { const s = String(v ?? ''); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const normH = h => { h = String(h).trim(); if (h === '#') return 'numero'; return norm(h.replace(/[º°]/g, '')).replace(/ /g, '_'); };
+const COLS = {
+  num: ['numero','num','no','n','number','dex','pokedex','national','nacional','numero_pokedex','n_pokedex','dex_no'],
+  name: ['nombre','name','pokemon','especie'],
+  form: ['forma','form','variante_de_forma','region','tipo_de_forma'],
+  b: ['binder','carpeta','album','archivador'],
+  p: ['pagina','page','pag','hoja'],
+  s: ['slot','posicion','bolsillo','pocket','casilla','espacio','lugar'],
+  sid: ['sprite_id','pokeapi_id','id_sprite','sprite'],
+  key: ['clave','key'],
+  sets: ['expansiones','expansion','sets','set'],
+  note: ['notas','nota','notes','note','comentarios'],
+  wish: ['wishlist','buscando','wish','lista_de_deseos']
+};
+const VCOLS = {n: ['normal','comun','normal_comun'], r: ['reverse_holo','reverse','rh'], h: ['holo'], x: ['ex_v','ex','v','vmax','vstar','ex_v_vmax_vstar'], ir: ['illustration_rare','ir','art_rare','ar','illustration','ir_ar'], sir: ['sir_alt_art','sir','alt_art','special_illustration_rare','sar','sir_alt'], fa: ['full_art_gold','full_art','gold','shiny','fa']};
+const pick = (o, names) => { for (const n of names) if (o[n] != null && String(o[n]).trim() !== '') return String(o[n]).trim(); return ''; };
+const truthy = v => /^(1|x|si|sí|s|yes|y|true|verdadero|✓|✔|ok)$/i.test(String(v).trim());
+const qval = v => { v = String(v ?? '').trim(); if (!v) return 0; const n = parseInt(v, 10); if (!isNaN(n)) return Math.max(0, Math.min(99, n)); return truthy(v) ? 1 : 0; };
+
+function exportJSON() {
+  flush();
+  download(`pokebinder-respaldo-${today()}.json`, JSON.stringify({app: 'pokebinder-dex', version: 1, exported: new Date().toISOString(), settings, progress, list: customList, extra}, null, 1), 'application/json');
+  LS.set('pbd.lastBackup', new Date().toISOString()); renderBackupInfo();
+  toast('Respaldo .JSON descargado');
+}
+function renderBackupInfo() {
+  const el = $('#lastbk'); if (!el) return;
+  const iso = LS.get('pbd.lastBackup', null), edits = Object.values(progress).filter(r => r.t && (!iso || r.t > Date.parse(iso))).length;
+  if (!iso) { el.className = 'lastbk never'; el.textContent = edits ? `Nunca has exportado · ${fmt(edits)} cambios sin respaldo` : 'Último respaldo: nunca'; return; }
+  const d = new Date(iso), days = Math.floor((Date.now() - d) / 864e5);
+  const when = d.toLocaleDateString('es-MX', {day: 'numeric', month: 'short', year: 'numeric'}) + ', ' + d.toLocaleTimeString('es-MX', {hour: '2-digit', minute: '2-digit'});
+  const rel = days <= 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`;
+  el.className = 'lastbk ' + (days >= 7 || edits >= 25 ? 'old' : 'ok');
+  el.textContent = `Último respaldo: ${when} (${rel})${edits ? ` · ${fmt(edits)} cambios después` : ''}`;
+}
+function exportCSV(template) {
+  const head = template ? ['numero','nombre','forma','binder','pagina','slot'] : ['numero','nombre','forma','binder','pagina','slot','normal','reverse_holo','holo','ex_v','illustration_rare','sir_alt_art','full_art_gold','expansiones','notas','wishlist','clave','sprite_id'];
+  const lines = [head.join(',')];
+  for (const e of ENTRIES) {
+    const r = rec(e.k) || {}, base = [e.n, e.nm, e.f, e.b, e.p, e.s];
+    if (template) { lines.push(base.map(csvCell).join(',')); continue; }
+    const sets = VARS.filter(v => r.v && r.v[v.k] && r.v[v.k].s).map(v => `${v.c}=${r.v[v.k].s}`).join(' | ');
+    lines.push(base.concat(VARS.map(v => qty(e.k, v.k)), [sets, r.note || '', r.w ? 'si' : '', e.k, e.sid || '']).map(csvCell).join(','));
+  }
+  download(template ? 'pokebinder-plantilla.csv' : `pokebinder-coleccion-${today()}.csv`, '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast(template ? 'Plantilla descargada' : 'CSV descargado · ábrelo en Excel');
+}
+function resolveRow(o) {
+  const num = parseInt(pick(o, COLS.num).replace(/[^0-9]/g, ''), 10) || 0;
+  const name = pick(o, COLS.name), form = pick(o, COLS.form), key = pick(o, COLS.key);
+  let id = null;
+  if (/^p\d+$/.test(key) && BYID.has(+key.slice(1))) id = +key.slice(1);
+  const sv = parseInt(pick(o, COLS.sid), 10); if (!id && BYID.has(sv)) id = sv;
+  if (!id && (name || form)) id = MATCH.get(tok(name + ' ' + form)) || null;
+  if (!id && num && form) {
+    const ft = tok(form).split(' ').filter(Boolean);
+    const c = ALL.filter(r => r[1] === num && r[0] > 10000).find(r => { const rt = tok(r[3] + ' ' + (r[5] || '').replace(/-/g, ' ')); return ft.every(t => rt.includes(t)); });
+    if (c) id = c[0];
+  }
+  if (id && num && BYID.get(id)[1] !== num && num <= 1025) id = num;
+  if (!id && num >= 1 && num <= 1025 && !form) id = BYID.has(num) ? num : null;
+  return {num: num || (id ? BYID.get(id)[1] : 0), name, form, id};
+}
+function importRows(objs, replaceList) {
+  const hasV = objs.some(o => Object.values(VCOLS).some(names => names.some(n => n in o)));
+  const list = [], seen = new Map(); let matched = 0;
+  for (const o of objs) {
+    const {num, name, form, id} = resolveRow(o);
+    if (!num && !name) continue;
+    const base = id ? BYID.get(id) : null; if (base) matched++;
+    let k0 = id ? 'p' + id : 'u' + num + '-' + (letters(name + form) || 'x'), k = k0;
+    if (seen.has(k0)) { const c = seen.get(k0) + 1; seen.set(k0, c); k = k0 + '~' + c; } else seen.set(k0, 1);
+    list.push({k, n: num || (base ? base[1] : 0), nm: name || (base ? base[2] : '?'), f: name ? form : (form || (base ? base[3] : '')), sid: id || (num <= 1025 ? num : 0), t: base ? decodeT(base[4]) : [], b: parseInt(pick(o, COLS.b)) || 0, p: parseInt(pick(o, COLS.p)) || 0, s: parseInt(pick(o, COLS.s)) || 0});
+    if (hasV) {
+      const r = {v: {}}, sets = pick(o, COLS.sets), smap = {};
+      sets.split('|').forEach(x => { const [a, ...b] = x.split('='); const v = VARS.find(v => norm(v.c) === norm(a) || v.k === norm(a)); if (v && b.length) smap[v.k] = b.join('=').trim(); });
+      for (const v of VARS) { const q = qval(pick(o, VCOLS[v.k])); if (q || smap[v.k]) r.v[v.k] = {q}; if (smap[v.k]) r.v[v.k].s = smap[v.k]; }
+      const note = pick(o, COLS.note); if (note) r.note = note;
+      if (truthy(pick(o, COLS.wish))) r.w = 1;
+      if (Object.keys(r.v).length || r.note || r.w) { r.t = Date.now(); progress[k] = r; } else delete progress[k];
+    }
+  }
+  if (!list.length) return toast('No encontré filas válidas. Revisa los encabezados.');
+  if (replaceList !== false) { customList = list; LS.set('pbd.list', customList); }
+  flush(); buildEntries(); refreshAll(); renderListInfo();
+  toast(`${fmt(list.length)} entradas importadas · ${fmt(matched)} con sprite${hasV ? ' · progreso incluido' : ''}`);
+}
+async function importFile(file) {
+  let text; try { text = await file.text(); } catch (e) { return toast('No pude leer el archivo'); }
+  const t = text.trim();
+  if (t.startsWith('{') || t.startsWith('[')) {
+    let data; try { data = JSON.parse(t); } catch (e) { return toast('El JSON no es válido'); }
+    if (data && data.app === 'pokebinder-dex') {
+      if (!confirm('¿Reemplazar tu progreso actual con este respaldo?')) return;
+      progress = data.progress || {}; customList = data.list || null; extra = data.extra || [];
+      if (data.exported) LS.set('pbd.lastBackup', data.exported);
+      settings = Object.assign(settings, data.settings || {});
+      flush(); saveSettings(); LS.set('pbd.extra', extra); customList ? LS.set('pbd.list', customList) : LS.del('pbd.list');
+      buildBase(); buildEntries(); syncSettingsUI(); refreshAll(); renderListInfo();
+      return toast('Respaldo restaurado ✓');
+    }
+    const arr = Array.isArray(data) ? data : (data.entries || data.pokedex || data.list || data.data);
+    if (!Array.isArray(arr)) return toast('No reconozco el formato del JSON');
+    return importRows(arr.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [normH(k), v]))));
+  }
+  const rows = parseCSV(text); if (rows.length < 1) return toast('El archivo está vacío');
+  let head = rows[0].map(normH), body = rows.slice(1);
+  if (/^\d+$/.test(String(rows[0][0]).trim())) { head = ['numero','nombre','forma','binder','pagina','slot']; body = rows; }
+  importRows(body.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))));
+}
+$('#filein').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) importFile(f); });
+
+/* ---------- PokéAPI ---------- */
+const EXC = /totem|-cap$|pikachu-(rock-star|belle|pop-star|phd|libre|cosplay)|-starter$|battle-bond|power-construct|own-tempo|^minior-|-build$|-mode$|mimikyu-busted|cramorant-|eiscue-noice|morpeko-hangry|wishiwashi-school|darmanitan-zen|darmanitan-galar-zen|aegislash-blade|(pumpkaboo|gourgeist)-(small|large|super)|terapagos-stellar|maushold-family-of-three|meowstic-female$|indeedee-female|basculegion-female|oinkologne-female/;
+const FORMLBL = {mega:'Mega',gmax:'Gigamax',alola:'Forma de Alola',galar:'Forma de Galar',hisui:'Forma de Hisui',paldea:'Forma de Paldea',primal:'Primigenio',origin:'Forma Origen',therian:'Forma Tótem'};
+async function updateFromAPI() {
+  const info = $('#apiinfo'); info.innerHTML = '<span class="spin"></span> Consultando PokéAPI…';
+  try {
+    const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=3000').then(r => { if (!r.ok) throw 0; return r.json(); });
+    const known = new Set(ALL.map(r => r[0]));
+    const fresh = res.results.map(x => ({name: x.name, id: +x.url.split('/').filter(Boolean).pop()})).filter(x => !known.has(x.id) && !EXC.test(x.name));
+    let added = 0;
+    for (const x of fresh.slice(0, 80)) {
+      info.innerHTML = `<span class="spin"></span> Agregando ${esc(x.name)}…`;
+      const p = await fetch('https://pokeapi.co/api/v2/pokemon/' + x.id).then(r => r.json());
+      const sp = +p.species.url.split('/').filter(Boolean).pop();
+      const types = p.types.sort((a, b) => a.slot - b.slot).map(t => TYPES.findIndex(T => T[0] === t.type.name)).filter(i => i >= 0).map(i => String.fromCharCode(97 + i)).join('');
+      const baseName = (SPECIES[sp] && SPECIES[sp].name) || p.species.name.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+      let label = '';
+      if (x.id > 10000) { const extraParts = x.name.slice(p.species.name.length + 1).split('-').filter(Boolean); label = extraParts.map(w => FORMLBL[w] || (w.length <= 1 ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1))).join(' '); }
+      extra.push(x.id > 10000 ? [x.id, sp, baseName, label, types, x.name] : [x.id, sp, baseName, '', types]);
+      added++;
+    }
+    LS.set('pbd.extra', extra); buildBase(); buildEntries(); refreshAll();
+    info.textContent = added ? `${added} entradas nuevas agregadas` : `Ya tienes todo lo que hay en PokéAPI (${fmt(ALL.length)} entradas)`;
+    toast(added ? `${added} Pokémon/formas nuevas` : 'Tu lista ya está al día');
+  } catch (e) { info.textContent = 'Sin conexión con PokéAPI. Intenta con internet.'; toast('No pude conectar con PokéAPI'); }
+}
+
+/* ---------- modo offline ---------- */
+async function cacheSprites() {
+  if (!('caches' in window)) return toast('Este navegador no permite guardar imágenes');
+  const info = $('#spinfo'), bar = $('#spprog'); bar.classList.add('on');
+  const urls = [...new Set(ENTRIES.filter(e => imgId(e)).map(e => srcs(imgId(e))[0]))];
+  const cache = await caches.open('pbd-sprites'); let done = 0, fail = 0;
+  const queue = urls.slice();
+  await Promise.all(Array.from({length: 8}, async () => {
+    while (queue.length) {
+      const u = queue.shift();
+      try { if (!(await cache.match(u))) { const r = await fetch(u, {mode: 'cors'}); if (r.ok) await cache.put(u, r); else fail++; } } catch (e) { fail++; }
+      done++; if (done % 10 === 0 || done === urls.length) { bar.firstElementChild.style.width = (done / urls.length * 100) + '%'; info.textContent = `Guardando imágenes… ${done}/${urls.length}`; }
+    }
+  }));
+  info.textContent = fail ? `${urls.length - fail} imágenes guardadas · ${fail} fallaron (reintenta con mejor señal)` : `✓ ${fmt(urls.length)} imágenes guardadas en el teléfono`;
+  LS.set('pbd.sprites.' + settings.img, today()); storageInfo();
+}
+async function prepOCR() {
+  const info = $('#ocrinfo'), bar = $('#ocrprog'); bar.classList.add('on'); info.innerHTML = '<span class="spin"></span> Descargando lector…';
+  try {
+    await getWorker((s, p) => { bar.firstElementChild.style.width = Math.round(p * 100) + '%'; info.textContent = `Descargando lector… ${Math.round(p * 100)}%`; });
+    bar.firstElementChild.style.width = '100%'; info.textContent = '✓ Escáner listo para usarse sin internet'; storageInfo();
+  } catch (e) { info.textContent = 'No se pudo descargar. Intenta con internet.'; }
+}
+async function storageInfo() {
+  try { const s = await navigator.storage.estimate(); $('#storinfo').textContent = `Espacio usado por la app: ${(s.usage / 1048576).toFixed(1)} MB${persisted ? ' · protegido contra borrado automático' : ''}`; } catch (e) {}
+}
+let installEvt = null;
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; $('#installinfo').textContent = 'Toca para instalar PokéBinder como app'; });
+addEventListener('appinstalled', () => { $('#installinfo').textContent = '✓ App instalada'; });
+
+/* ======================= AJUSTES ======================= */
+function renderListInfo() {
+  $('#listinfo').textContent = customList ? `Usando tu lista · ${fmt(customList.length)} entradas` : `Usando la lista base · ${fmt(ENTRIES.length)} entradas`;
+  $('#basebtn').style.display = customList ? '' : 'none';
+  $('#formsw').closest('.setbtn').style.opacity = customList ? .45 : 1;
+}
+function syncSettingsUI() {
+  $('#pocket').value = String(settings.pocket); $('#pages').value = settings.pages;
+  $('#formsw').classList.toggle('on', !!settings.forms);
+  $('#imgsw').classList.toggle('on', settings.img !== 'lite');
+  const done = LS.get('pbd.sprites.' + settings.img, null);
+  $('#spinfo').textContent = done ? `✓ Imágenes ${settings.img === 'lite' ? 'ligeras' : 'HD'} guardadas (${done}) · toca para actualizar` : settings.img === 'lite' ? 'Descarga todos los sprites ligeros (~5 MB)' : 'Descarga todo el artwork HD (~160 MB, usa Wi-Fi)';
+  if (LS.get('pbd.ocr', null)) $('#ocrinfo').textContent = '✓ Lector descargado antes · toca para verificar';
+}
+$('#v-set').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'exp-json') exportJSON();
+  else if (a === 'exp-csv') exportCSV(false);
+  else if (a === 'tpl') exportCSV(true);
+  else if (a === 'imp' || a === 'imp-list') $('#filein').click();
+  else if (a === 'api') updateFromAPI();
+  else if (a === 'base') { if (confirm('¿Volver a la lista base? Tu progreso de Pokémon que coincidan se conserva.')) { customList = null; LS.del('pbd.list'); buildEntries(); refreshAll(); renderListInfo(); toast('Lista base restaurada'); } }
+  else if (a === 'sprites') cacheSprites();
+  else if (a === 'ocr') prepOCR();
+  else if (a === 'install') { if (installEvt) { installEvt.prompt(); installEvt = null; } else toast('iPhone: Compartir → Agregar a inicio · Android: ⋮ → Instalar'); }
+  else if (a === 'wipe') { if (confirm('¿Borrar TODO tu progreso? Esto no se puede deshacer.') && confirm('Última confirmación: se borran variantes, notas y wishlist.')) { progress = {}; flush(); refreshAll(); toast('Progreso borrado'); } }
+});
+$('#imgsw').addEventListener('click', () => { settings.img = settings.img === 'lite' ? 'hd' : 'lite'; saveSettings(); syncSettingsUI(); renderDex(); toast(settings.img === 'lite' ? 'Sprites ligeros: ahorras datos' : 'Artwork oficial en HD'); });
+$('#formsw').addEventListener('click', () => { if (customList) return toast('Con tu propia lista, las formas las define tu archivo'); settings.forms = !settings.forms; saveSettings(); syncSettingsUI(); buildEntries(); refreshAll(); renderListInfo(); });
+$('#pocket').addEventListener('change', ev => { settings.pocket = +ev.target.value; saveSettings(); buildEntries(); renderDex(); });
+$('#pages').addEventListener('change', ev => { const v = parseInt(ev.target.value); if (v > 0) { settings.pages = v; saveSettings(); buildEntries(); renderDex(); } });
+
+/* ======================= NAVEGACIÓN ======================= */
+function setTab(t) {
+  const prev = document.body.dataset.tab;
+  document.body.dataset.tab = t;
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  if (prev === 'scan' && t !== 'scan') { stopCam(); hideResult(); }
+  if (t === 'scan') { if (LS.get('pbd.cam', 0) && !SC.stream) startCam(); renderSearch(); }
+  if (t === 'stats') renderStats();
+  if (t === 'set') { renderListInfo(); storageInfo(); renderBackupInfo(); }
+  if (prev !== t) scrollTo(0, 0);
+}
+$('#nav').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) setTab(b.dataset.tab); });
+$('#chips').addEventListener('click', ev => {
+  const b = ev.target.closest('.chip'); if (!b) return;
+  if (b.dataset.st) F.st = b.dataset.st; else F.gen = F.gen === +b.dataset.gen ? 0 : +b.dataset.gen;
+  renderChips(); renderDex(); scrollTo({top: 0}); b.scrollIntoView({inline: 'nearest', block: 'nearest'});
+});
+$('#q').addEventListener('input', debounce(ev => { F.q = ev.target.value; renderDex(); }, 90));
+$('#viewbtn').addEventListener('click', () => { settings.view = settings.view === 'binder' ? 'grid' : 'binder'; saveSettings(); renderDex(); });
+$('#grid').addEventListener('click', ev => {
+  const a = ev.target.closest('[data-act]');
+  if (a && a.dataset.act === 'imgretry') { IMG.ok = 0; IMG.fail = 0; IMG.warned = false; renderDex(); return; }
+  if (a && a.dataset.act === 'imgclose') { IMG.hidden = true; const w = $('#imgwarn'); if (w) w.remove(); return; }
+  const c = ev.target.closest('.cell'); if (c) openSheet(c.dataset.k);
+});
+/* indicador de que los filtros se deslizan */
+function chipIndicator() {
+  const c = $('#chips'), w = $('#chipwrap'), th = $('#chipthumb'); if (!c) return;
+  const max = c.scrollWidth - c.clientWidth;
+  w.classList.toggle('scrolled', c.scrollLeft > 4);
+  w.classList.toggle('end', max <= 4 || c.scrollLeft >= max - 4);
+  const ratio = c.scrollWidth ? c.clientWidth / c.scrollWidth : 1;
+  th.parentElement.style.visibility = ratio >= .99 ? 'hidden' : '';
+  th.style.width = Math.max(12, ratio * 100) + '%';
+  th.style.left = (max > 0 ? c.scrollLeft / max : 0) * (100 - Math.max(12, ratio * 100)) + '%';
+}
+$('#chips').addEventListener('scroll', chipIndicator, {passive: true});
+addEventListener('resize', chipIndicator);
+$('#chipmore').addEventListener('click', () => $('#chips').scrollBy({left: Math.round($('#chips').clientWidth * .7), behavior: 'smooth'}));
+document.addEventListener('visibilitychange', () => { if (document.hidden && SC.stream) stopCam(); else if (!document.hidden && document.body.dataset.tab === 'scan' && LS.get('pbd.cam', 0)) startCam(); });
+/* sprite de respaldo si falta la imagen de una forma */
+document.addEventListener('error', ev => {
+  const img = ev.target; if (!(img instanceof HTMLImageElement) || !img.src.startsWith(RAW)) return;
+  if (img.dataset.alt) { const next = img.dataset.alt; delete img.dataset.alt; img.src = next; return; }
+  IMG.fail++; checkImgHealth();
+  if (img.parentElement && img.parentElement.classList.contains('c-art')) img.remove();
+  else if (img.dataset.ph) img.outerHTML = img.dataset.ph;
+  else img.remove();
+}, true);
+document.addEventListener('load', ev => {
+  const img = ev.target; if (!(img instanceof HTMLImageElement) || !img.src.startsWith(RAW)) return;
+  IMG.ok++; if (img.parentElement && img.parentElement.classList.contains('c-art')) img.parentElement.classList.add('loaded');
+  if (IMG.warned && !IMG.hidden) { IMG.hidden = true; const w = $('#imgwarn'); if (w) w.remove(); }
+}, true);
+$$('[data-ic]').forEach(el => { el.innerHTML = icon(el.dataset.ic, el.classList.contains('si') ? 18 : 22); });
+$('#photobtn').innerHTML = icon('image', 22); $('#torchbtn').innerHTML = icon('zap', 22);
+
+/* ======================= ARRANQUE ======================= */
+buildBase(); buildEntries(); syncSettingsUI(); refreshAll(); renderListInfo();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+try { navigator.storage && navigator.storage.persisted && navigator.storage.persisted().then(p => { persisted = p; }); } catch (e) {}
+</script>
+</body>
+</html>
